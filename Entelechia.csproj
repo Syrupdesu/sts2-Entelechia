@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>Entelechia</AssemblyName>
+    <RootNamespace>Entelechia</RootNamespace>
+    <Version>0.8.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>portable</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GameDir Condition="'$(GameDir)' == ''">$(GAME_DIR)</GameDir>
+    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Compile Include="tools/spinebake/Skeleton.cs" />
+    <EmbeddedResource Include="assets/spine/model.png" LogicalName="model.png" Condition="Exists('assets/spine/model.png')" />
+    <EmbeddedResource Include="assets/spine/model.atlas" LogicalName="model.atlas" Condition="Exists('assets/spine/model.png')" />
+    <EmbeddedResource Include="assets/spine/char_4010_etlchi_winter_5.skel" LogicalName="model.skel" Condition="Exists('assets/spine/model.png')" />
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
+    <Reference Include="BaseLib" HintPath="$(GameDir)/mods/BaseLib/BaseLib.dll" Private="false" />
+  </ItemGroup>
+</Project>

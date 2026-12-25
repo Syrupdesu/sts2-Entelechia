@@ -1,0 +1,8 @@
+{
+  "ENTELECHIA-BLEED.title": "流血",
+  "ENTELECHIA-BLEED.description": "失去等量生命，并获得等量[gold]血痕[/gold]。",
+  "ENTELECHIA-BURN.title": "燃烧",
+  "ENTELECHIA-BURN.description": "随机一名敌人失去等量生命，你获得1点[gold]格挡[/gold]。",
+  "ENTELECHIA-SIPHON.title": "萃血",
+  "ENTELECHIA-SIPHON.description": "每次命中敌人并造成未被格挡的伤害时，额外收回等量的[gold]血痕[/gold]。"
+}

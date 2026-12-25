@@ -1,0 +1,18 @@
+{
+  "ENTELECHIA-THE_ENTELECHIA.title": "Entelechia",
+  "ENTELECHIA-THE_ENTELECHIA.titleObject": "Entelechia",
+  "ENTELECHIA-THE_ENTELECHIA.description": "The one who cleans up after Rose River, and says its goodbyes.\nSpends her own blood for power, then reaps it back.",
+  "ENTELECHIA-THE_ENTELECHIA.pronounObject": "her",
+  "ENTELECHIA-THE_ENTELECHIA.pronounSubject": "she",
+  "ENTELECHIA-THE_ENTELECHIA.pronounPossessive": "hers",
+  "ENTELECHIA-THE_ENTELECHIA.possessiveAdjective": "her",
+  "ENTELECHIA-THE_ENTELECHIA.aromaPrinciple": "[sine][red]...roses... and blood...[/red][/sine]",
+  "ENTELECHIA-THE_ENTELECHIA.banter.alive.endTurnPing": "Time to say goodbye.",
+  "ENTELECHIA-THE_ENTELECHIA.banter.dead.endTurnPing": "...No need to see me off.",
+  "ENTELECHIA-THE_ENTELECHIA.bestiaryQuote": "Every drop remembers whose it was.",
+  "ENTELECHIA-THE_ENTELECHIA.eventDeathPrevention": "It is not yet my turn to say goodbye.",
+  "ENTELECHIA-THE_ENTELECHIA.goldMonologue": "[sine]Enough for a whole greenhouse...[/sine]",
+  "ENTELECHIA-THE_ENTELECHIA.cardsModifierTitle": "Entelechia Cards",
+  "ENTELECHIA-THE_ENTELECHIA.cardsModifierDescription": "Entelechia cards will now appear in rewards and shops.",
+  "ENTELECHIA-THE_ENTELECHIA.unlockText": "Play a run to unlock this character."
+}

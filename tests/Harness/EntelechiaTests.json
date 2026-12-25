@@ -1,0 +1,1 @@
+{"id":"EntelechiaTests","name":"Entelechia Tests (dev only)","author":"dev","description":"dev only","version":"0.0.1","has_pck":false,"has_dll":true,"min_game_version":"0.111.0","dependencies":[{"id":"Entelechia","min_version":"0.1.0"}],"affects_gameplay":true}

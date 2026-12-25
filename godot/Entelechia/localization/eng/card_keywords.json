@@ -1,0 +1,8 @@
+{
+  "ENTELECHIA-BLEED.title": "Bleed",
+  "ENTELECHIA-BLEED.description": "Lose that much HP and gain that much [gold]Blood Trace[/gold].",
+  "ENTELECHIA-BURN.title": "Burn",
+  "ENTELECHIA-BURN.description": "A random enemy loses that much HP. You gain 1 [gold]Block[/gold].",
+  "ENTELECHIA-SIPHON.title": "Siphon",
+  "ENTELECHIA-SIPHON.description": "Each hit that deals unblocked damage recovers that much additional [gold]Blood Trace[/gold]."
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>EntelechiaTests</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GameDir Condition="'$(GameDir)' == ''">$(GAME_DIR)</GameDir>
+    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
+    <Reference Include="BaseLib" HintPath="$(GameDir)/mods/BaseLib/BaseLib.dll" Private="false" />
+    <Reference Include="Entelechia" HintPath="../../bin/Release/net9.0/Entelechia.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../design/cards.txt" LogicalName="cards.txt" /></ItemGroup>
+</Project>

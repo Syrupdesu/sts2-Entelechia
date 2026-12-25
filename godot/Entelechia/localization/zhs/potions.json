@@ -1,0 +1,8 @@
+{
+  "ENTELECHIA-CRYSTAL_BOTTLE.title": "血晶瓶",
+  "ENTELECHIA-CRYSTAL_BOTTLE.description": "收回你的全部[gold]血痕[/gold]，获得[blue]{Block}[/blue]点[gold]格挡[/gold]。",
+  "ENTELECHIA-HANDFUL_OF_FLAMES.title": "一捧烛火",
+  "ENTELECHIA-HANDFUL_OF_FLAMES.description": "将[blue]{Candles}[/blue]张[gold]心烛[/gold]加入你的[gold]手牌[/gold]。",
+  "ENTELECHIA-UNSENT_LETTER.title": "未寄出的信",
+  "ENTELECHIA-UNSENT_LETTER.description": "将[gold]消耗牌堆[/gold]中的1张牌放入你的[gold]手牌[/gold]，它在本回合可以免费打出。\n（不能选择[gold]重逢[/gold]或[gold]如约归来[/gold]）"
+}

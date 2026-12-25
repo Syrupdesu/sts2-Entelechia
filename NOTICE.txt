@@ -1,0 +1,22 @@
+隐德来希 Entelechia — 《杀戮尖塔 2》同人角色 mod
+https://github.com/Syrupdesu/sts2-Entelechia
+
+【版权声明】
+本 mod 是非官方、非营利的同人作品，与鹰角网络、Mega Crit 无关，也未获其授权或认可。
+- 预编译包中的角色模型、贴图与动画取自《明日方舟》，著作权归上海鹰角网络科技有限公司所有。
+  这些素材不适用本项目的任何开源许可，请勿提取、转载或用于商业用途。
+- 《明日方舟》及隐德来希角色的相关权利归鹰角网络所有。
+- 《杀戮尖塔 2》的相关权利归 Mega Crit 所有。
+- mod 代码以 MIT 许可发布，见 LICENSE。
+- 原创卡面和图标以 CC BY-NC 4.0 许可发布，禁止商用：https://creativecommons.org/licenses/by-nc/4.0/
+权利人如有异议，请在上面的项目页提交 issue，相关内容会被移除。
+
+[COPYRIGHT NOTICE]
+This is an unofficial, non-commercial fan work. It is not affiliated with, authorized or endorsed by Hypergryph or Mega Crit.
+- The character model, textures and animations in the prebuilt package are taken from Arknights and are
+  copyright Hypergryph. They are NOT covered by any license of this project. Do not extract, redistribute
+  or use them commercially.
+- Arknights and the character Entelechia belong to Hypergryph. Slay the Spire 2 belongs to Mega Crit.
+- Mod code is released under the MIT License (see LICENSE).
+- Original card art and icons are released under CC BY-NC 4.0 (non-commercial).
+Rights holders: please open an issue on the project page to have content removed.

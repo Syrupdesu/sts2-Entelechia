@@ -1,0 +1,18 @@
+{
+  "ENTELECHIA-THE_ENTELECHIA.title": "隐德来希",
+  "ENTELECHIA-THE_ENTELECHIA.titleObject": "隐德来希",
+  "ENTELECHIA-THE_ENTELECHIA.description": "玫瑰河畔的善后人，习惯替别人告别。\n以自己的血换取力量，再用镰刀把它收回来。",
+  "ENTELECHIA-THE_ENTELECHIA.pronounObject": "她",
+  "ENTELECHIA-THE_ENTELECHIA.pronounSubject": "她",
+  "ENTELECHIA-THE_ENTELECHIA.pronounPossessive": "她的",
+  "ENTELECHIA-THE_ENTELECHIA.possessiveAdjective": "她的",
+  "ENTELECHIA-THE_ENTELECHIA.aromaPrinciple": "[sine][red]……玫瑰……与血……[/red][/sine]",
+  "ENTELECHIA-THE_ENTELECHIA.banter.alive.endTurnPing": "该道别了。",
+  "ENTELECHIA-THE_ENTELECHIA.banter.dead.endTurnPing": "……不必送我。",
+  "ENTELECHIA-THE_ENTELECHIA.bestiaryQuote": "每一滴血，都记得自己的主人。",
+  "ENTELECHIA-THE_ENTELECHIA.eventDeathPrevention": "还不到我告别的时候。",
+  "ENTELECHIA-THE_ENTELECHIA.goldMonologue": "[sine]够买下一整间花房了……[/sine]",
+  "ENTELECHIA-THE_ENTELECHIA.cardsModifierTitle": "隐德来希卡牌",
+  "ENTELECHIA-THE_ENTELECHIA.cardsModifierDescription": "隐德来希的卡牌现在会出现在奖励和商店中。",
+  "ENTELECHIA-THE_ENTELECHIA.unlockText": "进行一局游戏来解锁这个角色。"
+}

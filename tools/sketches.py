@@ -1,0 +1,167 @@
+"""图形库与每张牌的画面。画布 500×380。平涂剪影 + 细血线，像玻璃花窗。"""
+import math
+INK, RED, DARK, ROSE, BONE, GOLD, DUSK = '#150a11', '#b3142f', '#4a0a1c', '#e58a9b', '#f5e6de', '#f6bd5e', '#343b63'
+STEEL, SKIN, HAIR, SHINE = '#d9d3da', '#f7ddd0', '#4b2c33', '#8a5a5c'
+def P(d, f=INK, s=None, w=0, x=''): return f'<path d="{d}" fill="{f or "none"}"' + (f' stroke="{s}" stroke-width="{w}"' if s else '') + f' {x}/>'
+def L(d, s=RED, w=4, x=''): return P(d, None, s, w, x)
+def G(b, x=0, y=0, s=1, r=0, o=1, flip=False): return f'<g transform="translate({x} {y}) rotate({r}) scale({-s if flip else s} {s})" opacity="{o}">{b}</g>'
+def C(x, y, r, f=INK, s=None, w=0, o=1): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f or "none"}" opacity="{o}"' + (f' stroke="{s}" stroke-width="{w}"' if s else '') + '/>'
+def El(x, y, a, b, f=INK, s=None, w=0, o=1): return f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f or "none"}" opacity="{o}"' + (f' stroke="{s}" stroke-width="{w}"' if s else '') + '/>'
+def R(x, y, w, h, f=INK, rx=0, s=None, sw=0): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{f or "none"}"' + (f' stroke="{s}" stroke-width="{sw}"' if s else '') + '/>'
+def many(f, pts): return ''.join(f(*p) for p in pts)
+
+def glow(x, y, r, c='gold', o=.8): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#g_{c})" opacity="{o}"/>'
+def scythe(x, y, s=1, r=0, flip=False, blade=STEEL, edge=RED):
+    b = (L('M0 -112 L0 125', INK, 13) + L('M0 -112 L0 125', '#5b2a35', 6) + L('M0 10 h22 M0 60 h-22', INK, 9)
+         + P('M-12 -118 C60 -150 150 -112 168 -18 C126 -78 62 -92 -8 -84 Z', blade, INK, 6) + P('M20 -92 C80 -92 132 -68 168 -18 C140 -84 84 -108 20 -104 Z', edge)
+         + C(0, -100, 12, GOLD, INK, 5))
+    return G(b, x, y, s, r, flip=flip)
+def flame(x, y, s=1, c=GOLD): return G(P('M0 -46 C22 -18 22 2 0 10 C-22 2 -18 -16 0 -46 Z', c, INK, 3) + P('M0 -22 C9 -8 9 2 0 6 C-9 2 -8 -8 0 -22 Z', BONE), x, y, s)
+def candle(x, y, h=90, w=30, lit=True, c=BONE):  # lit=False 画青烟
+    b = R(-w/2, -h, w, h, c, 5, INK, 5) + P(f'M{-w/2} {-h+4} q{w*.2} 26 {w*.36} 4 q{w*.16} 40 {w*.36} 2 V{-h} H{-w/2} Z', ROSE) + L(f'M0 {-h} v-10', INK, 4)
+    return (glow(x, y-h-24, 80) if lit else '') + G(b + (flame(0, -h-12, .85) if lit else '' if lit is None else L(f'M0 {-h-14} q-14 -20 0 -36 q14 -18 0 -38', '#b9aab4', 5)), x, y)
+def petal(x, y, s=1, r=0, c=ROSE): return G(P('M0 -20 C22 -18 20 12 0 22 C-18 10 -20 -16 0 -20 Z', c, DARK, 2.5) + L('M0 -14 Q4 2 0 16', DARK, 1.5), x, y, s, r)
+def rose(x, y, s=1, c=RED, stem=False, r=0):
+    b = (L('M0 20 Q-10 80 6 150', '#26402f', 8) + P('M0 85 q40 -30 56 2 q-28 22 -56 -2 Z', '#2f5a3f', INK, 3) if stem else '')
+    b += ''.join(G(P('M0 0 C-34 -14 -26 -56 0 -56 C26 -56 34 -14 0 0 Z', c, INK, 4), 0, 0, 1, a) for a in range(0, 360, 60))
+    b += ''.join(G(P('M0 2 C-22 -10 -16 -36 0 -36 C16 -36 22 -10 0 2 Z', ROSE if c == RED else RED, INK, 3), 0, 0, 1, a+30) for a in range(0, 360, 90))
+    return G(b + C(0, 0, 11, c, INK, 3) + L('M-6 0 a6 6 0 1 1 6 6', INK, 3), x, y, s, r)
+def drop(x, y, s=1, c=RED): return G(P('M0 -34 C20 -4 24 8 0 24 C-24 8 -20 -4 0 -34 Z', c, INK, 4) + L('M-8 6 q2 8 9 9', ROSE, 3), x, y, s)
+def hand(x, y, s=1, r=0, c=SKIN, flip=False):
+    b = P('M-26 70 L-30 14 Q-46 -2 -52 -26 Q-46 -36 -38 -26 L-24 -6 L-24 -62 Q-18 -72 -11 -62 L-8 -14 L-5 -76 Q2 -86 9 -76 L9 -14 L15 -68 Q22 -76 28 -66 L25 -8 L34 -42 Q42 -48 46 -38 L38 20 L28 70 Z', c, INK, 5)
+    return G(b + P('M-32 62 h66 v40 h-66 Z', DARK, INK, 5) + L('M-32 74 h66', ROSE, 4), x, y, s, r, flip=flip)
+def lady(x, y, s=1, r=0, arms='down', c=DARK, flip=False, ears=False):
+    hair = P('M-26 -246 C-36 -292 36 -292 26 -246 C40 -200 32 -150 46 -110 C10 -96 -10 -96 -46 -110 C-32 -150 -40 -200 -26 -246 Z', HAIR, INK, 5) + L('M-31 -190 Q-34 -150 -38 -122 M31 -190 Q34 -150 38 -122', SHINE, 3)
+    dress = P('M-17 -212 H17 L13 -160 C34 -110 78 -46 88 0 Q0 22 -88 0 C-78 -46 -34 -110 -13 -160 Z', c, INK, 5) + L('M0 -158 C6 -90 22 -40 26 6 M-6 -150 C-14 -90 -34 -40 -40 4', RED, 4)
+    a = {'down': 'M-16 -206 Q-40 -170 -30 -128 M16 -206 Q40 -170 30 -128', 'up': 'M-16 -206 Q-50 -230 -62 -276 M16 -206 Q50 -230 62 -276',
+         'hold': 'M-16 -206 Q-40 -176 -8 -164 M16 -206 Q40 -176 8 -164', 'skirt': 'M-16 -206 Q-56 -170 -62 -100 M16 -206 Q56 -170 62 -100', 'out': 'M-16 -206 Q-60 -200 -96 -222 M16 -206 Q60 -200 96 -222'}[arms]
+    head = El(0, -242, 19, 23, SKIN, INK, 4) + P('M-21 -240 C-24 -276 24 -276 21 -240 C12 -258 -6 -262 -21 -240 Z', HAIR, INK, 3) + L('M-12 -263 Q0 -269 12 -263', SHINE, 3) + L('M-9 -238 h7 M4 -238 h7', '#7a1022', 3.5) + L('M-3 -227 q4 3 7 0', RED, 2.5)
+    e = P('M-24 -262 L-40 -306 L-6 -278 Z', HAIR, INK, 4) + P('M24 -262 L40 -306 L6 -278 Z', HAIR, INK, 4) + P('M-24 -270 L-33 -292 L-15 -278 Z', ROSE) + P('M24 -270 L33 -292 L15 -278 Z', ROSE) if ears else P('M-18 -240 L-46 -254 L-17 -228 Z', SKIN, INK, 3.5) + P('M18 -240 L46 -254 L17 -228 Z', SKIN, INK, 3.5)
+    return G(hair + L(a, INK, 15) + L(a, SKIN, 8) + dress + head + e, x, y, s, r, flip=flip)
+def foe(x, y, s=1, c=INK, eye=RED, flip=False):
+    return G(P('M-60 0 C-72 -80 -58 -150 -20 -176 L-30 -216 L-2 -186 L30 -214 L20 -174 C60 -148 72 -80 60 0 Z', c, eye, 3) + C(-16, -140, 7, eye) + C(16, -140, 7, eye) + L('M-20 -108 l10 8 l10 -8 l10 8 l10 -8', eye, 4), x, y, s, flip=flip)
+def leg(x1, y1, xk, yk, x2, y2, w=13): return L(f'M{x1} {y1} L{xk} {yk} L{x2} {y2}', INK, w+7) + L(f'M{x1} {y1} L{xk} {yk} L{x2} {y2}', '#7c2138', w) + C(xk, yk, w*.75, GOLD, INK, 4)
+def legs(x, y, s=1, flip=False):
+    return G(''.join(leg(a*14, 0, a*k, -h, a*f, 120, 12) for a in (-1, 1) for k, h, f in ((70, 70, 96), (118, 50, 160), (160, 18, 214))), x, y, s, 180 if flip else 0)
+def letter(x, y, s=1, r=0): return G(R(-80, -52, 160, 104, BONE, 5, INK, 6) + L('M-78 -50 L0 16 L78 -50', INK, 5) + C(0, 14, 19, RED, INK, 5) + rose(0, 14, .2, ROSE), x, y, s, r)
+def window(x, y, w, h, f=DUSK): return P(f'M{x-w/2} {y} V{y-h*.6} Q{x-w/2} {y-h} {x} {y-h} Q{x+w/2} {y-h} {x+w/2} {y-h*.6} V{y} Z', f, INK, 9) + L(f'M{x} {y-h} V{y} M{x-w/2} {y-h*.5} H{x+w/2}', INK, 6)
+def moon(x, y, r, c=BONE): return glow(x, y, r*2.2, 'rose', .7) + C(x, y, r, c)
+def card(x, y, r=0, s=1, c=DARK, mark=''): return G(R(-34, -48, 68, 96, c, 7, INK, 5) + R(-26, -40, 52, 80, None, 4, ROSE, 2.5) + mark, x, y, s, r)
+def boat(x, y, s=1): return G(P('M-120 -20 Q0 24 120 -20 L88 40 H-88 Z', '#5b2a35', INK, 7) + L('M0 -10 V-140', INK, 8) + P('M8 -134 Q86 -90 76 -26 H8 Z', BONE, INK, 5) + P('M-8 -110 Q-60 -70 -56 -26 H-8 Z', ROSE, INK, 5), x, y, s)
+def waves(y, c=RED, n=3): return ''.join(P(f'M-10 {y+i*30} ' + ' '.join(f'q32 {-22+i*3} 64 0 t64 0' for _ in range(5)) + ' V400 H-10 Z', [c, '#8b0f26', DARK][i % 3], INK, 4) for i in range(n))
+def slash(d, w=14, c=ROSE): return L(d, INK, w+8, 'stroke-linecap="round"') + L(d, c, w, 'stroke-linecap="round"') + L(d, BONE, w*.35, 'stroke-linecap="round"')
+def crescent(x, y, s=1, r=0, c=RED): return G(P('M-120 40 C-90 -70 70 -110 140 -10 C60 -58 -50 -40 -120 40 Z', c, INK, 6) + P('M-100 18 C-60 -50 50 -84 120 -24 C50 -60 -40 -44 -100 18 Z', ROSE), x, y, s, r)
+def splat(x, y, s=1, c=RED): return G(P('M0 -44 Q10 -20 38 -34 Q24 -8 52 6 Q22 12 30 42 Q6 24 -10 50 Q-14 20 -46 26 Q-26 4 -50 -16 Q-18 -14 0 -44 Z', c, INK, 4) + C(62, -30, 7, c, INK, 3) + C(-58, 44, 9, c, INK, 3), x, y, s)
+def shield(x, y, s=1, c=DUSK): return G(P('M0 -80 L66 -56 V6 Q60 62 0 92 Q-60 62 -66 6 V-56 Z', c, INK, 8) + P('M0 -60 L48 -42 V4 Q44 46 0 70 Z', ROSE), x, y, s)
+def eye(x, y, s=1): return G(P('M-86 0 Q0 -70 86 0 Q0 70 -86 0 Z', BONE, INK, 7) + C(0, 0, 32, RED, INK, 5) + C(0, 0, 13, INK) + C(9, -10, 6, BONE), x, y, s)
+def book(x, y, s=1, c=RED): return G(P('M0 40 Q-60 10 -120 34 V-60 Q-60 -84 0 -54 Q60 -84 120 -60 V34 Q60 10 0 40 Z', BONE, INK, 7) + L('M0 -54 V40', INK, 5) + L('M-100 -40 q40 -12 80 0 M-100 -18 q40 -12 80 0 M-100 4 q40 -12 80 0', '#a58a8e', 4) + rose(58, -14, .55, c), x, y, s)
+def bed(y): return R(-5, y, 510, 400-y, INK) + L(f'M0 {y} H500', RED, 4)
+def ring(x, y, r, c=GOLD, w=12): return C(x, y, r, None, INK, w+9) + C(x, y, r, None, c, w)
+def pome(x, y, s=1): return G(C(0, 0, 62, RED, INK, 7) + P('M-22 -56 L-28 -86 L-10 -70 L0 -92 L10 -70 L28 -86 L22 -56 Z', RED, INK, 6) + P('M-30 -10 Q0 -44 34 -8 Q30 40 -2 44 Q-34 36 -30 -10 Z', DARK, INK, 4) + many(lambda a, b: C(a, b, 9, ROSE, INK, 2.5), [(-10, -8), (12, -10), (0, 8), (20, 8), (-16, 14), (6, 26)]), x, y, s)
+def petals(*pts): return ''.join(petal(x, y, .5+(i % 3)*.2, i*67) for i, (x, y) in enumerate(pts))
+def vial(x, y, s=1, r=0): return G(P('M-18 -80 H18 V50 Q18 72 0 72 Q-18 72 -18 50 Z', BONE, INK, 6) + P('M-14 -20 H14 V50 Q14 68 0 68 Q-14 68 -14 50 Z', RED) + R(-24, -92, 48, 16, '#5b2a35', 4, INK, 5) + R(-14, -8, 28, 26, BONE, 2, INK, 2), x, y, s, r)
+def drops(*pts): return ''.join(drop(x, y, .45+(i % 3)*.2) for i, (x, y) in enumerate(pts))
+
+A = {}
+# 基础与衍生
+A['StrikeEntelechia'] = slash('M90 300 Q240 220 420 70', 18) + scythe(230, 220, 1.15, 28)
+A['DefendEntelechia'] = scythe(190, 215, 1.1, -40) + scythe(310, 215, 1.1, 40, True) + shield(250, 200, 1.05)
+A['BloodPrimer'] = hand(230, 270, 1.35, 10) + L('M236 170 Q260 90 330 70 T450 110', RED, 6) + drop(236, 150, .8) + drop(330, 66, .6) + drop(446, 116, .7)
+A['Extract'] = crescent(230, 200, 1.4, -18) + drops((120, 270), (190, 300), (270, 290), (350, 240)) + L('M120 270 Q220 180 420 90 M190 300 Q300 220 420 90 M350 240 Q400 180 420 90', RED, 3.5) + drop(422, 84, 1.2)
+A['Candle'] = candle(250, 340, 180, 64) + P('M250 268 C226 240 196 262 214 288 Q230 306 250 322 Q270 306 286 288 C304 262 274 240 250 268 Z', RED, INK, 4)
+A['RiverFerriesYou'] = moon(360, 90, 46) + boat(240, 230, 1.2) + lady(170, 222, .52, 0, 'down') + scythe(120, 160, .7, -12) + waves(262)
+A['ValleyOfRoses'] = moon(250, 100, 54) + P('M-10 300 Q110 110 220 250 Q300 120 510 290 V400 H-10 Z', DUSK, INK, 5) + lady(250, 285, .62, 0, 'out', RED) + many(lambda x, y, s: rose(x, y, s), [(60, 320, .8), (150, 345, .7), (330, 340, .8), (430, 315, .9), (240, 360, .6)])
+# 普通攻击
+A['RoseShadow'] = slash('M80 280 Q200 180 300 60') + slash('M190 330 Q320 230 430 100') + rose(250, 200, 1.1)
+A['ScytheSweep'] = foe(90, 330, .7) + foe(250, 320, .8) + foe(410, 330, .7) + slash('M20 250 Q250 150 480 250', 22) + scythe(410, 170, .8, 70)
+A['BladeAtThroat'] = foe(170, 390, 1.7) + scythe(390, 225, 1.35, -8, True)
+A['SweepAway'] = bed(300) + crescent(250, 260, 1.5, 0, DUSK) + drops((110, 330), (160, 345), (90, 350)) + many(lambda x, y, r: card(x, y, r, .55, BONE), [(370, 150, 20), (430, 100, 48), (320, 90, -18)]) + L('M330 250 Q380 220 400 190 M380 260 Q440 210 450 150', ROSE, 3)
+A['PassingGlance'] = lady(150, 360, 1.05, -4, 'down') + lady(360, 360, 1.05, 4, 'down', DUSK, True) + petals((250, 110), (230, 210), (280, 260), (262, 160))
+A['CandleSnips'] = candle(320, 350, 150, 50) + G(L('M-130 60 L60 -30 M-130 -40 L60 40', INK, 20) + L('M-130 60 L60 -30 M-130 -40 L60 40', STEEL, 10) + ring(-150, 74, 28, GOLD, 9) + ring(-150, -54, 28, GOLD, 9) + C(-40, 5, 9, GOLD, INK, 4), 230, 130, 1, -8)
+A['SmallSip'] = G(P('M-70 -90 H70 Q64 20 0 26 Q-64 20 -70 -90 Z', BONE, INK, 7) + P('M-60 -52 Q0 -30 60 -52 Q48 14 0 18 Q-48 14 -60 -52 Z', RED) + L('M0 26 V104', INK, 12) + El(0, 108, 50, 12, BONE, INK, 6), 250, 210, 1.2) + drop(250, 60, .9) + petal(350, 90, .9, 40)
+A['BloodThread'] = hand(100, 220, 1.05, 70) + ''.join(L(f'M190 {200+i*14} C280 {120+i*50} 340 {80+i*70} 470 {60+i*66}', RED, 4) for i in range(5)) + foe(420, 330, .75, INK, ROSE) + drops((300, 150), (330, 240), (270, 285))
+A['HeavyScythe'] = splat(270, 320, 1.5) + scythe(300, 150, 1.35, 158) + L('M200 340 L170 366 M330 344 L370 368 M260 350 V376', INK, 6)
+A['DrawBlood'] = slash('M110 100 L390 280', 16, RED) + slash('M390 90 L120 290', 10) + splat(250, 190, 1.3)
+A['LittlePomegranate'] = glow(250, 200, 170, 'rose') + pome(250, 205, 1.5) + drops((110, 110), (400, 120), (90, 270), (420, 280), (380, 60))
+# 普通技能
+A['LowerTheScythe'] = lady(200, 360, 1.1, 0, 'hold') + scythe(330, 250, 1.1, 175) + bed(352)
+A['LightCandles'] = candle(150, 340, 110, 42) + candle(340, 340, 150, 42) + hand(258, 190, .85, -58) + L('M296 150 L330 128', '#7c4a2a', 6) + flame(338, 130, .6)
+A['CandleShadow'] = C(330, 180, 150, GOLD, o=.22) + candle(130, 350, 130, 40) + lady(330, 356, 1.1, 0, 'down', INK) + shield(330, 250, .55)
+A['TidyUp'] = bed(310) + G(L('M0 -150 V40', INK, 16) + L('M0 -150 V40', '#7c4a2a', 8) + P('M-40 40 H40 L58 130 H-58 Z', BONE, INK, 6) + L('M-20 50 L-28 124 M0 50 V124 M20 50 L28 124', '#a58a8e', 4) + R(-42, 30, 84, 16, RED, 4, INK, 5), 200, 190, 1.05, 18) + drops((310, 335), (350, 345), (390, 330)) + petals((330, 250), (400, 200), (360, 130))
+A['LayToRest'] = P('M130 330 L90 190 L170 90 H330 L410 190 L370 330 Z', '#5b2a35', INK, 9) + P('M160 312 L128 194 L186 114 H314 L372 194 L340 312 Z', DARK, ROSE, 4) + rose(250, 180, .95, BONE, True) 
+A['BloodVeil'] = P('M60 20 H440 Q420 160 450 350 Q400 330 380 360 Q340 330 310 362 Q270 330 240 360 Q200 330 170 360 Q130 330 50 350 Q80 160 60 20 Z', RED, INK, 7) + L('M120 24 Q110 180 130 330 M200 24 Q190 180 205 345 M290 24 Q300 180 285 345 M370 24 Q380 180 365 340', DARK, 6) + lady(250, 350, .95, 0, 'down', INK) 
+A['EveryDropSpeaks'] = drop(150, 150, 1.5) + drop(270, 210, 2) + drop(390, 150, 1.5) + eye(270, 222, .34) + eye(150, 158, .26) + eye(390, 158, .26) + L('M60 330 Q250 290 440 330', RED, 5) + L('M110 350 Q250 322 390 350', ROSE, 3)
+A['Curtsy'] = lady(250, 354, 1.05, 0, 'skirt', RED) + petals((90, 120), (400, 110), (120, 240), (410, 230)) + bed(352)
+A['FalseEars'] = lady(250, 590, 1.85, 0, 'down', DARK, False, True) + petals((80, 90), (430, 120))
+# 罕见攻击
+A['CrossedScythes'] = scythe(190, 220, 1.3, 35) + scythe(310, 220, 1.3, -35, True) + many(lambda x, y: C(x, y, 7, GOLD, INK, 3), [(250, 80), (222, 60), (280, 58)])
+A['RiverOfBlood'] = moon(390, 80, 40) + foe(120, 300, .75) + foe(400, 300, .75) + P('M210 60 Q250 130 200 190 Q160 260 40 380 H470 Q340 270 310 200 Q280 130 290 60 Z', RED, INK, 7) + L('M240 80 Q270 150 230 210 Q200 280 160 370 M262 140 Q290 230 340 370', ROSE, 5)
+A['Twirl'] = El(250, 330, 170, 30, DARK) + lady(250, 340, 1.1, -6, 'up', RED) + slash('M70 230 Q250 330 430 210', 12) + slash('M110 130 Q250 60 400 140', 9) + petals((70, 150), (430, 90), (380, 290), (100, 300))
+A['FallingScythe'] = many(lambda x, y, s: scythe(x, y, s, 165), [(110, 150, .75), (250, 210, 1.05), (400, 140, .75)]) + L('M110 20 V60 M80 30 V60 M250 10 V60 M400 10 V50 M430 24 V56', ROSE, 5) + bed(345)
+A['BorrowedFlame'] = candle(120, 360, 120, 42) + candle(390, 360, 120, 42) + P('M136 200 Q250 60 374 200 Q250 130 136 200 Z', GOLD, INK, 5) + flame(250, 150, 2)
+A['LastLetter'] = petals((90, 90), (420, 80), (430, 290), (80, 290)) + letter(250, 200, 1.75, -8)
+A['UninvitedGuest'] = R(140, 30, 220, 330, '#5b2a35', 6, INK, 9) + P('M160 50 H300 L340 74 V336 L160 344 Z', INK) + glow(250, 200, 130, 'rose') + lady(250, 344, .95, 0, 'down', RED) + bed(346)
+A['NotADropSpilled'] = hand(170, 290, 1.1, -14) + hand(330, 290, 1.1, 14, flip=True) + drop(250, 170, 1.9) + drops((250, 50),) + L('M210 250 Q250 282 290 250', RED, 7)
+A['BloodPursuit'] = many(lambda x, y, s: drop(x, y, s), [(70, 330, .6), (130, 300, .75), (200, 270, .9)]) + L('M60 344 Q240 280 330 170', RED, 5) + foe(400, 230, .7) + scythe(270, 200, .95, 40)
+A['CeilingAmbush'] = R(-5, -5, 510, 36, INK) + legs(250, 130, .85, True) + G(lady(0, 0, .72, 0, 'up', RED), 250, 60, 1, 180) + foe(250, 420, .75)
+A['GentleInterrogation'] = candle(250, 200, 60, 26) + R(60, 200, 380, 28, '#5b2a35', 4, INK, 7) + lady(120, 420, 1.1, 0, 'hold') + foe(390, 400, 1.25) + L('M100 228 V380 M400 228 V380', INK, 12)
+A['Wither'] = G(rose(0, 0, 1.3, '#6d5560', True), 230, 150, 1, 26) + petals((330, 200), (370, 280), (300, 320), (400, 340), (210, 345)) + bed(356)
+A['SixLeggedTrample'] = legs(250, 170, 1.15) + lady(250, 210, .62, 0, 'out', RED) + bed(308) + L('M80 312 l-24 26 M178 312 l12 28 M322 312 l-10 28 M420 312 l26 26', ROSE, 5)
+# 罕见技能
+A['WhetWithBlood'] = P('M60 300 C160 240 330 240 450 90 C420 260 260 340 60 330 Z', STEEL, INK, 7) + P('M150 296 C260 276 370 220 450 90 C410 250 280 320 150 318 Z', RED) + hand(170, 190, .95, 150) + drops((230, 200), (300, 170), (350, 110))
+A['BoxOfCandles'] = ''.join(candle(140 + i*73, 262 - (i % 2)*16, 120, 38) for i in range(4)) + P('M70 230 H430 L410 350 H90 Z', '#7c2138', INK, 8) + rose(250, 292, .55, GOLD)
+A['RoomfulOfLight'] = window(250, 250, 170, 220, '#6d3a2a') + ''.join(candle(x, y, h, 26) for x, y, h in [(50, 350, 90), (110, 365, 60), (170, 350, 100), (250, 365, 80), (330, 350, 100), (390, 365, 60), (450, 350, 90)])
+A['TendTheFlame'] = glow(250, 160, 170) + hand(140, 230, 1.15, 26) + hand(360, 230, 1.15, -26, flip=True) + candle(250, 330, 120, 40)
+A['Reunion'] = G(hand(0, 0, 1.2, 82), 110, 210) + G(hand(0, 0, 1.2, -82, flip=True), 390, 210) + rose(250, 200, .8) + glow(250, 200, 130, 'rose', .5)
+A['SortBelongings'] = R(90, 200, 320, 150, '#7c4a2a', 8, INK, 9) + R(90, 200, 320, 34, '#5b2a35', 6, INK, 7) + ring(150, 150, 24, GOLD, 8) + letter(250, 140, .6, -14) + G(rose(0, 0, .5, RED, False), 350, 150) + R(232, 226, 36, 40, GOLD, 5, INK, 5)
+A['SalvageWreckage'] = G(boat(0, 0, .95), 280, 170, 1, 24) + waves(230, DUSK) + hand(120, 210, .95, 10) + L('M120 130 Q180 90 250 150', BONE, 4)
+A['BloodGift'] = glow(250, 170, 150, 'rose') + hand(150, 300, 1.1, 40) + hand(350, 300, 1.1, -40, flip=True) + P('M250 250 C190 200 160 150 200 120 Q230 104 250 140 Q270 104 300 120 C340 150 310 200 250 250 Z', RED, INK, 7) + L('M210 140 q8 -12 20 -6', ROSE, 5)
+A['Scab'] = P('M90 70 L200 40 L330 60 L420 150 L400 280 L280 340 L140 320 L70 210 Z', DARK, INK, 9) + L('M200 40 L230 140 L330 60 M230 140 L160 220 L70 210 M230 140 L310 200 L420 150 M310 200 L280 340 M160 220 L140 320 M160 220 L310 200', RED, 6) + shield(250, 200, .55, RED)
+A['BloodOnCredit'] = G(R(-95, -125, 190, 250, BONE, 5, INK, 7) + L('M-70 -90 H70 M-70 -60 H70 M-70 -30 H30', '#a58a8e', 6) + L('M-60 40 q20 -34 40 0 t40 0 t40 -6', RED, 6) + drop(50, 84, 1.1), 250, 195, 1.1, -7) + G(L('M0 0 L90 -100', INK, 14) + L('M0 0 L90 -100', ROSE, 7), 330, 240)
+A['TenMinuteCheckup'] = C(180, 200, 104, BONE, INK, 11) + ''.join(G(L('M0 -86 V-70', INK, 7), 180, 200, 1, a) for a in range(0, 360, 30)) + P('M180 200 L180 110 A90 90 0 0 1 258 155 Z', ROSE, INK, 3) + L('M180 200 V122 M180 200 L236 168', RED, 8) + vial(380, 210, 1.3, 12)
+A['DonTheSkin'] = legs(250, 200, .95) + P('M250 30 C330 40 370 120 380 210 Q400 300 350 350 Q250 300 150 350 Q100 300 120 210 C130 120 170 40 250 30 Z', RED, INK, 8) + P('M250 64 C300 74 310 120 306 170 H194 C190 120 200 74 250 64 Z', DARK, INK, 5) + L('M222 130 h18 M262 130 h18', ROSE, 7) + L('M170 220 Q250 250 330 220 M160 270 Q250 300 340 270', DARK, 5)
+A['Safehouse'] = P('M90 340 V170 L250 50 L410 170 V340 Z', '#5b2a35', INK, 9) + window(170, 280, 64, 90, GOLD) + window(330, 280, 64, 90, GOLD) + R(220, 220, 60, 120, DARK, 28, INK, 7) + C(268, 286, 5, GOLD) + many(lambda x, s: rose(x, 344, s), [(100, .4), (150, .45), (350, .45), (400, .4)])
+A['AGoodStory'] = book(250, 270, 1.35) + L('M250 190 Q180 130 240 80 Q300 40 260 14', ROSE, 6) + petals((180, 110), (320, 90), (350, 150), (150, 170))
+# 罕见能力
+A['WhirlingScythes'] = ring(250, 190, 128, RED, 7) + ''.join(G(scythe(0, -40, .78, 60), 250, 190, 1, a) for a in (0, 120, 240)) + rose(250, 190, .5)
+A['CandleMaker'] = lady(150, 360, 1.05, 0, 'hold') + R(230, 270, 240, 26, '#7c4a2a', 4, INK, 7) + candle(290, 270, 80, 30) + candle(360, 270, 100, 30) + candle(430, 270, 60, 30, False) + L('M250 296 V370 M450 296 V370', INK, 12)
+A['CandleWax'] = candle(250, 220, 90, 110) + P('M195 150 V280 q12 40 24 0 V230 q12 -14 22 0 V320 q14 34 28 0 V240 q10 -14 20 0 V270 q8 30 16 0 V150 Z', ROSE, INK, 6) + drop(254, 362, .5, ROSE)
+A['UsedToGoodbyes'] = moon(380, 90, 40) + P('M-10 320 Q250 250 510 320 V400 H-10 Z', INK) + lady(170, 320, .9, 0, 'down') + G(L('M0 0 L30 -80', SKIN, 10), 192, 146) + ''.join(lady(330+i*52, 290-i*8, .36-.08*i, 0, 'down', DUSK) for i in range(3))
+A['BloodMemory'] = P('M250 20 C340 150 400 220 370 290 Q330 360 250 360 Q170 360 130 290 C100 220 160 150 250 20 Z', RED, INK, 9) + lady(250, 330, .72, 0, 'hold', DARK) + L('M150 260 Q140 310 190 336', ROSE, 7)
+A['RoseColoredTales'] = book(250, 250, 1.3) + rose(250, 130, 1.1, RED) + petals((120, 110), (390, 100), (90, 190), (420, 190))
+A['MechanicalLegs'] = leg(170, 40, 100, 180, 170, 340, 24) + leg(300, 40, 390, 170, 330, 340, 24) + P('M130 20 H350 L330 74 H150 Z', DARK, INK, 7) + C(240, 48, 13, GOLD, INK, 5)
+A['RoseRiverIntel'] = eye(250, 150, 1.45) + many(lambda x, y, r: G(R(-46, -30, 92, 60, BONE, 3, INK, 5) + L('M-30 -10 H30 M-30 8 H14', '#a58a8e', 5), x, y, 1, r), [(110, 310, -14), (250, 325, 4), (390, 308, 14)]) + L('M110 290 Q250 230 390 290', RED, 4)
+# 稀有攻击
+A['CrimsonConvergence'] = glow(250, 190, 190, 'rose') + crescent(180, 190, 1.25, -62) + G(crescent(0, 0, 1.25, -62), 320, 190, 1, 180) + rose(250, 190, .75) 
+A['ScatteredPetals'] = scythe(190, 210, 1.2, 20) + petals((280, 90), (340, 60), (400, 130), (310, 170), (380, 220), (430, 290), (300, 270), (240, 330), (350, 330), (450, 60), (120, 330), (90, 110))
+A['FarewellInTurn'] = ''.join(card(110+i*140, 170+abs(i-1)*24, (i-1)*14, 1.35, [DARK, RED, DARK][i], [scythe(0, 6, .24, 20), rose(0, 0, .4, ROSE), crescent(0, 0, .2, 0)][i]) for i in range(3)) + hand(250, 350, .8, 0)
+A['SeverTies'] = L('M20 120 Q150 170 230 180 M270 200 Q380 220 480 280', RED, 12) + L('M230 180 q-10 24 -30 30 M232 182 q10 -20 0 -38 M270 200 q20 20 14 44 M270 200 q18 -20 40 -18', RED, 5) + scythe(250, 210, 1.35, 8) + slash('M300 40 L210 330', 8)
+A['BurnedOut'] = candle(250, 330, 44, 74, False) + P('M130 330 Q160 290 250 296 Q340 290 370 330 Z', ROSE, INK, 6) + bed(330) + L('M250 230 q-30 -40 0 -80 q34 -40 0 -90 q-20 -30 6 -56', '#b9aab4', 9) + many(lambda x, y: C(x, y, 5, GOLD), [(200, 200), (300, 170), (220, 120), (290, 90), (330, 230)])
+A['FerryAcross'] = moon(400, 80, 38) + boat(260, 210, 1.05) + lady(330, 208, .5, 0, 'down') + waves(240)
+A['BloodlessDeath'] = foe(250, 380, 1.45, DUSK, BONE) + ''.join(L(f'M{x} -10 Q{x+d} 120 250 215', BONE, 3) for x, d in [(80, 60), (170, 40), (250, 0), (330, -40), (420, -60)]) + ring(250, 224, 40, BONE, 4)
+A['LongWait'] = window(320, 330, 200, 300) + moon(330, 130, 26) + lady(170, 356, 1.05, 0, 'hold') + candle(420, 350, 40, 26) + bed(352)
+# 稀有技能
+A['PartingOfSoulAndFlesh'] = lady(160, 356, 1.05, 0, 'hold', RED) + G(lady(0, 0, 1.05, 0, 'hold', BONE, True), 340, 356, 1, 0, .55) + candle(250, 340, 70, 26, False) + L('M190 180 Q250 140 310 180', ROSE, 4)
+A['CandlelitDinner'] = P('M50 260 H450 L470 372 H30 Z', BONE, INK, 7) + El(250, 262, 210, 30, BONE, INK, 6) + candle(170, 252, 80, 26) + candle(250, 262, 110, 26) + candle(330, 252, 80, 26) + rose(100, 262, .36) + rose(400, 262, .36)
+A['CountEachOne'] = ''.join(card(90+i*80, 210-(i % 2)*30, -16+i*8, 1.05, [DARK, RED, DUSK, RED, DARK][i], L('M-14 0 l10 14 l20 -30', GOLD, 7)) for i in range(5))
+A['AsPromised'] = ring(205, 190, 74, GOLD, 13) + ring(300, 190, 74, ROSE, 13) + rose(252, 112, .5) + petals((90, 90), (420, 100), (100, 310), (400, 310))
+A['Replenish'] = P('M150 110 C150 40 350 40 350 110 L330 300 Q250 350 170 300 Z', BONE, INK, 8) + P('M160 170 Q205 150 250 170 T340 170 L328 296 Q250 340 172 296 Z', RED, INK, 4) + drop(250, 80, 1) + glow(250, 210, 170, 'rose', .5) + L('M190 200 L200 280', ROSE, 7)
+A['PayInBlood'] = G(L('M0 -110 V120 M-130 -80 H130', INK, 15) + L('M0 -110 V120 M-130 -80 H130', GOLD, 7) + P('M-60 120 H60 L40 100 H-40 Z', GOLD, INK, 6) + L('M-130 -80 L-170 20 M-130 -80 L-90 20 M130 -80 L90 -10 M130 -80 L170 -10', INK, 4) + P('M-180 20 H-80 Q-130 74 -180 20 Z', RED, INK, 6) + P('M80 -10 H180 Q130 44 80 -10 Z', BONE, INK, 6), 250, 210) + drop(120, 196, .9) + many(lambda x, y: C(x, y, 11, GOLD, INK, 4), [(366, 184), (394, 184), (380, 166)])
+A['LayDownTheScythe'] = bed(290) + scythe(270, 310, 1.25, 92) + rose(120, 250, .55, BONE, False) + lady(120, 290, .8, 0, 'down', DUSK) 
+A['AnotherName'] = R(150, 30, 200, 320, GOLD, 100, INK, 8) + R(166, 46, 168, 288, DUSK, 84, INK, 5) + lady(250, 334, .85, 0, 'hold', ROSE, False, True) + L('M190 90 L230 60 M196 130 L262 72', BONE, 5)
+# 稀有能力
+A['DeeperTheDance'] = ''.join(El(250, 330-i*8, 210-i*45, 40-i*8, [INK, DARK, RED, ROSE][i]) for i in range(4)) + lady(250, 330, 1.08, 5, 'out', RED) + scythe(400, 150, .6, 30)
+A['EverburningLight'] = ''.join(G(P('M-9 -90 L0 -190 L9 -90 Z', GOLD, o_), 250, 180, 1, a) for a in range(0, 360, 30) for o_ in [INK]) + C(250, 180, 86, DARK, INK, 7) + flame(250, 214, 2.1) 
+A['MissCandler'] = lady(250, 590, 1.85, 0, 'down', '#7c4a2a', False, True) + candle(90, 350, 90, 34) + candle(410, 350, 90, 34)
+A['WhereRosesBloom'] = P('M-10 250 Q250 200 510 250 V400 H-10 Z', INK) + many(lambda x, y, s: rose(x, y, s, RED, True), [(80, 190, .8), (190, 140, 1), (320, 130, 1.1), (430, 190, .8)]) + many(lambda x, y, s: rose(x, y, s, ROSE), [(130, 320, .5), (250, 300, .6), (380, 320, .5)])
+A['MemoriesAreReal'] = G(R(-90, -110, 180, 220, GOLD, 5, INK, 8) + R(-72, -92, 144, 184, DUSK, 3, INK, 5) + lady(-28, 88, .52, 0, 'down', RED) + lady(30, 88, .52, 0, 'down', '#7c4a2a', True), 250, 190, 1.15, -5) + petals((80, 100), (420, 90), (430, 300), (70, 300))
+A['SheIsTheRiver'] = lady(250, 300, .92, 0, 'out', RED) + P('M180 210 Q120 290 -10 300 V400 H510 V300 Q380 290 320 210 Q300 270 250 276 Q200 270 180 210 Z', RED, INK, 6) + L('M-10 330 Q130 310 250 340 T510 330 M-10 360 Q130 340 250 366 T510 356', ROSE, 5)
+A['GoodbyesMatter'] = G(hand(0, 0, 1.35, 12), 210, 270) + P('M230 120 L330 60 L420 110 L390 190 L300 180 Z', BONE, INK, 6) + rose(340, 124, .4) + L('M230 120 Q200 130 206 160', INK, 4) + petals((90, 100), (440, 280))
+A['SixLeggedForm'] = moon(250, 120, 84, RED) + legs(250, 190, 1.2) + P('M250 60 C300 80 320 140 300 210 Q250 250 200 210 C180 140 200 80 250 60 Z', INK, RED, 5) + L('M226 130 h16 M258 130 h16 M226 152 h16 M258 152 h16', ROSE, 7) + bed(338)
+A['FinePlanning'] = R(70, 60, 360, 260, '#c9a98f', 6, INK, 8) + L('M110 110 Q170 170 240 120 T390 180 M130 280 Q220 200 330 260', RED, 5, 'stroke-dasharray="14 10"') + many(lambda x, y: rose(x, y, .3), [(110, 110), (240, 120), (390, 180), (130, 280)]) + L('M318 244 l26 30 M344 244 l-26 30', INK, 8) + G(P('M-10 0 L0 -90 L10 0 Z', STEEL, INK, 4), 300, 200, 1, 40)
+# 联机
+A['Transfusion'] = hand(100, 250, 1, 60) + hand(400, 250, 1, -60, flip=True) + L('M180 200 C220 90 280 310 320 200', INK, 17) + L('M180 200 C220 90 280 310 320 200', RED, 9) + drop(250, 90, 1.1)
+A['DanceTogether'] = El(250, 340, 180, 28, DARK) + lady(180, 340, 1.02, 6, 'out', RED) + lady(330, 340, 1.02, -6, 'out', DUSK, True) + petals((70, 100), (430, 90), (250, 60))
+A['CandleForYou'] = hand(130, 250, 1.05, 66) + hand(400, 280, 1, -50, flip=True) + candle(255, 270, 110, 38)
+A['HauntingScythe'] = G(lady(0, 0, 1.02, 0, 'down', DUSK), 250, 352) + scythe(130, 170, .85, -34, True, RED, ROSE) + scythe(370, 170, .85, 34, False, RED, ROSE) + ring(250, 330, 90, RED, 4)
+A['HighnessVision'] = ''.join(G(P('M-14 -60 L0 -230 L14 -60 Z', BONE, None), 250, 210, 1, a, .4) for a in range(-90, 91, 22)) + glow(250, 150, 160, 'gold') + lady(250, 356, 1.1, 0, 'out', BONE) + many(lambda x, y, s: rose(x, y, s), [(90, 340, .6), (410, 340, .6), (160, 356, .5), (340, 356, .5)])
