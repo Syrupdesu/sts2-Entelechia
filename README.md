@@ -25,12 +25,6 @@
 
 > To install, get BaseLib first, then extract the `Entelechia` folder from the latest release into the game's `mods` folder.
 
-## 现状
-
-- 在游戏 v0.111.0（Windows 版，经 Proton 运行）上测试。
-- 平衡还在按试玩反馈调整。联机专属牌没有专门测过。
-- 音效暂时借用原版的亡灵契约师。
-
 ## 自己编译
 
 需要 .NET SDK 9 或更高版本、Godot 4.5.1、Python 3、Bash，以及装好 BaseLib 的游戏。
