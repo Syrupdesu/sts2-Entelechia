@@ -235,7 +235,7 @@ public sealed class SortBelongings : EntCard
 /// <summary>打捞残骸</summary>
 public sealed class SalvageWreckage : EntCard
 {
-    public SalvageWreckage() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { WithVar("Look", 5); WithCards(1, 1); WithTip(CardKeyword.Exhaust); }
+    public SalvageWreckage() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { WithVar("Look", 3); WithCards(2); WithKeywords(CardKeyword.Exhaust); WithCostUpgradeBy(-1); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CardPileCmd.ShuffleIfNecessary(ctx, Owner);

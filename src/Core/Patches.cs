@@ -18,6 +18,24 @@ internal static class OpenAscension
 }
 
 /// <summary>
+/// 攻击命中收血时跳过游戏命令末尾的停顿，数值和钩子照常。
+/// 拦最底层的 Wait：只拦 CustomScaledWait 时有一处不生效。
+/// </summary>
+[HarmonyPatch(typeof(Cmd), nameof(Cmd.Wait), typeof(float), typeof(CancellationToken), typeof(bool))]
+internal static class SkipPause
+{
+    /// <summary>只在当前异步流程里有效。</summary>
+    internal static readonly AsyncLocal<bool> Active = new();
+
+    private static bool Prefix(ref Task __result)
+    {
+        if (!Active.Value) return true;
+        __result = Task.CompletedTask;
+        return false;
+    }
+}
+
+/// <summary>
 /// 卡牌百科里直接显示隐德来希的全部卡牌，不用先在局内见过。
 /// 只改读取时的结果，不写进存档；其他角色的牌照旧。
 /// </summary>

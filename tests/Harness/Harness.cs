@@ -25,6 +25,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.TestSupport;
+using MegaCrit.Sts2.Core.ValueProps;
 using MegaCrit.Sts2.Core.Entities.CardRewardAlternatives;
 
 namespace EntelechiaTests;
@@ -196,6 +197,36 @@ public static partial class Harness
         // 敌人回合里可能加格挡，清掉才量得准
         foreach (var e in Foes) if (e.Block > 0) await CreatureCmd.LoseBlock(Ctx, e, 9999, null);
     }
+    /// 真正发生的等待，秒。
+    static List<float>? _waits;
+    [HarmonyPatch(typeof(Cmd), "WaitInternal")]
+    static class Waits { static void Prefix(SceneTreeTimer timer) => _waits?.Add((float)timer.TimeLeft); }
+    static async Task<List<float>> Waited(Func<Task> f) { _waits = []; try { await f(); return _waits; } finally { _waits = null; } }
+
+    /// 攻击命中的收血不停顿；其他收血照旧。自动测试平时跳过全部等待，这里临时恢复普通速度。
+    static async Task Pace()
+    {
+        var prefs = MegaCrit.Sts2.Core.Saves.SaveManager.Instance.PrefsSave;
+        var (fast, auto) = (prefs.FastMode, NonInteractiveMode.AutoSlayerCheck);
+        await Reset(); await CreatureCmd.SetCurrentHp(Me.Creature, 4000); await Bleed(30); var hp = Me.Creature.CurrentHp;
+        try
+        {
+            prefs.FastMode = MegaCrit.Sts2.Core.Settings.FastModeType.Normal; NonInteractiveMode.AutoSlayerCheck = () => false;
+            Task Hit() => Me.Creature.GetPower<BloodTracePower>()!.AfterDamageGiven(Ctx, Me.Creature, new DamageResult(Foe, ValueProp.Move) { UnblockedDamage = 5 }, ValueProp.Move, Foe, _paceCard);
+            _paceCard = await Add<StrikeEntelechia>();
+            var slow = await Waited(() => BloodTracePower.Siphon(Ctx, Me, 1));
+            Check(slow.Count >= 2, $"other siphons keep their pause: {slow.Count}"); Eq(Trace, 29, "pace siphon"); Eq(Me.Creature.CurrentHp, hp + 1, "pace siphon heals");
+            var quick = await Waited(Hit);
+            Eq(quick.Count, 0, "attack siphon has no pause"); Eq(Trace, 28, "pace hit siphons"); Eq(Me.Creature.CurrentHp, hp + 2, "pace hit heals");
+            var after = await Waited(async () => { await Hit(); await Cmd.Wait(0.05f); });
+            Eq(after.Count, 1, "waits after an attack siphon still count");
+            var river = await Add<RiverOfBlood>(); var t = Time.GetTicksMsec();
+            var all = await Waited(() => Play(river));
+            Log($"rules pace: river on {Foes.Count} foes, {Time.GetTicksMsec() - t} ms at x{Engine.TimeScale}, waits {all.Count} = {all.Sum():0.00}s");
+        }
+        finally { prefs.FastMode = fast; NonInteractiveMode.AutoSlayerCheck = auto; }
+    }
+    static CardModel? _paceCard;
     static async Task<T> With<T>() where T : RelicModel => (T)await RelicCmd.Obtain(ModelDb.Relic<T>().ToMutable(), Me);
 
     /// 选牌替身：先选符合条件的，最多 take 张。
@@ -267,13 +298,13 @@ public static partial class Harness
 
     // ── 每张牌升级前后的数值：伤害（*=对每个敌人）、格挡、血痕、心烛 ──
     const string Numbers = """
-        StrikeEntelechia 6/9 0 0 0|DefendEntelechia 0 5/8 0 0|BloodPrimer 0 0 2/1 0|Extract 8/11 0 0 0|Candle 4/6 0 0 0|RiverFerriesYou 24/32* 0 0 0
+        StrikeEntelechia 6/9 0 0 0|DefendEntelechia 0 5/8 0 0|BloodPrimer 0 0 2/1 0|Extract 8/11 0 0 0|Candle 4/6 0 0 0|RiverFerriesYou 20/30 0 0 0
         RoseShadow 10/14 0 0 0|ScytheSweep 5/7* 0 0 0|BladeAtThroat 8/9 0 0 0|SweepAway 8/11 0 0 0|PassingGlance 7 0 0 0|CandleSnips 7/9 0 0 1|SmallSip 9/11 0 0 0
         BloodThread 9/12 0 1 0|HeavyScythe 18/23 0 0 0|DrawBlood 8/10 0 0 0|LittlePomegranate 5/7* 5/7 0 0|LowerTheScythe 0 7/9 0 0|LightCandles 4/6 2/3 0 2/3|CandleShadow 0 6/9 0 1
         TidyUp 0 0 0 0|LayToRest 0 7/10 0 0|BloodVeil 0 12/16 2 0|EveryDropSpeaks 0 0 3 0|Curtsy 0 8/11 0 0|FalseEars 0 7/8 0 0
         CrossedScythes 15/20 0 0 0|RiverOfBlood 5* 0 0 0|FallingScythe 21/27 0 0 0|BorrowedFlame 7 0 0 0|LastLetter 10 0 0 0|UninvitedGuest 11/15 0 0 0|NotADropSpilled 13/18 0 0 0
         BloodPursuit 8/9 0 0 0|GentleInterrogation 7/11 0 0 0|Wither 8/12 0 0 0|SixLeggedTrample 10/13* 5/6* 0 0|WhetWithBlood 0 0 3 0|BoxOfCandles 0 0 0 7/9|TendTheFlame 0 7 0 0
-        BloodGift 0 0 4 0|Scab 0 6/9 0 0|DonTheSkin 0 12/16 0 0|Safehouse 0 8/11 0 0|CrimsonConvergence 30/40* 0 0 0|SeverTies 16/21 0 0 0|FerryAcross 16/21* 0 0 0|BloodlessDeath 0 0 4 1
+        BloodGift 0 0 4 0|Scab 0 6/9 0 0|DonTheSkin 0 12/16 0 0|Safehouse 0 8/11 0 0|CrimsonConvergence 30/40* 0 0 0|SeverTies 16/21 0 0 0|FerryAcross 16/21* 0 0 0|BloodlessDeath 0 0 1 1
         LongWait 10 0 0 0|LayDownTheScythe 0 22/28 0 0
         """;
     static async Task CardNumbers()
@@ -342,7 +373,7 @@ public static partial class Harness
         await Reset(); await Bleed(10); await CreatureCmd.GainBlock(Foe, 500, Raw, null); await Play<Extract>(); Eq(Trace, 10, "blocked hit does not siphon");
         await Reset(); await Bleed(10); await Play<RoseShadow>(); Eq(Trace, 6, "siphon per hit");
         await Reset(); await Bleed(20); await NextTurn(); await Reset(); await Bleed(20); await Play<ScytheSweep>(); Eq(Trace, 20 - 2 * Foes.Count, "siphon per enemy");
-        await Reset(3); await Fill(5, PileType.Draw); await Play<BloodlessDeath>(true); Eq(Energy, 5, "actuality energy"); Eq(Hand, 3, "actuality hand"); Eq(Candles, 1, "actuality candle"); Eq(Trace, 4, "actuality bleeds");
+        await Reset(3); await Fill(5, PileType.Draw); await Play<BloodlessDeath>(true); Eq(Energy, 5, "actuality energy"); Eq(Hand, 3, "actuality hand"); Eq(Candles, 1, "actuality candle"); Eq(Trace, 1, "actuality bleeds");
         Log($"rules core done pass={_pass} fail={_fail} foes={Foes.Count}");
     }
 
@@ -426,11 +457,12 @@ public static partial class Harness
         // 不速之客
         await Reset(); var guest = await Add<UninvitedGuest>(); await Play(guest); for (var i = 0; i < 2; i++) await CardCmd.Exhaust(Ctx, await Add<DefendEntelechia>()); Check(guest.Pile?.Type == PileType.Exhaust, "guest waits at 2"); await CardCmd.Exhaust(Ctx, await Add<DefendEntelechia>()); Check(guest.Pile?.Type == PileType.Hand, "guest at 3");
         await Play(guest); for (var i = 0; i < 2; i++) await CardCmd.Exhaust(Ctx, await Add<DefendEntelechia>()); Check(guest.Pile?.Type == PileType.Exhaust, "guest counter resets");
+        await Pace();
         // 整理遗物、打捞、清点
         await Reset(); await Fill(4, PileType.Hand); await Choosing(_ => true, () => Play<SortBelongings>()); Eq(Hand, 1, "sort exhausts 3"); Eq(Me.Creature.Block, 15, "sort block");
         await Reset(); await Fill(4, PileType.Hand); await Choosing(_ => true, () => Play<SortBelongings>(), 0); Eq(Hand, 4, "sort may skip"); Eq(Me.Creature.Block, 0, "sort skip block");
-        await Reset(); await Fill(7, PileType.Draw); var look = await Choosing(_ => true, () => Play<SalvageWreckage>()); Eq(look.Options.Count, 5, "salvage looks 5"); Eq(Pile(PileType.Exhaust).Count, 5, "salvage exhausts"); Eq(Hand, 1, "salvage draws");
-        await Reset(); await Fill(4, PileType.Hand); await Fill(9, PileType.Draw); await Choosing(_ => true, () => Play<CountEachOne>()); Eq(Hand, 4, "count each one"); Eq(Pile(PileType.Exhaust).Count, 5, "count exhausts");
+        await Reset(); await Fill(7, PileType.Draw); var look = await Choosing(_ => true, () => Play<SalvageWreckage>()); Eq(look.Options.Count, 3, "salvage looks 3"); Eq(Pile(PileType.Exhaust).Count, 4, "salvage exhausts three and itself"); Eq(Hand, 2, "salvage draws"); Eq(Energy, 5, "salvage costs 1"); await Choosing(_ => true, () => Play<SalvageWreckage>(true), 0); Eq(Energy, 5, "salvage+ is free"); Eq(Hand, 4, "salvage+ draws 2");
+        await Reset(3); await Fill(4, PileType.Hand); await Fill(9, PileType.Draw); await Choosing(_ => true, () => Play<CountEachOne>()); Eq(Hand, 2, "count each one"); Eq(Pile(PileType.Exhaust).Count, 2, "count exhausts two, not itself"); Eq(Energy, 5, "count energy"); await Choosing(_ => true, () => Play<CountEachOne>(true)); Eq(Hand, 0, "count+ takes what is left"); Eq(Energy, 7, "count+ pays per card"); await Choosing(_ => true, () => Play<CountEachOne>(true)); Eq(Energy, 7, "count with an empty hand gives nothing");
         // 妥善安置
         await Reset(); await Fill(2, PileType.Discard); await Choosing(_ => true, () => Play<LayToRest>()); Eq(Pile(PileType.Exhaust).Count, 1, "lay to rest"); await Reset(); await Fill(2, PileType.Discard); await Choosing(_ => true, () => Play<LayToRest>(), 0); Eq(Pile(PileType.Exhaust).Count, 0, "lay to rest optional");
         // 如约归来：两张，本回合免费
@@ -503,10 +535,12 @@ public static partial class Harness
         await Reset(); await CreatureCmd.SetCurrentHp(Me.Creature, 100); await Play<FerryAcross>(); Eq(Me.Creature.CurrentHp, 100, "ferry heals only on kill");
         // 另一个名字
         await Reset(); await Add<LightCandles>(); await Choosing(_ => true, () => Play<AnotherName>(true)); var copies = Pile(PileType.Hand).OfType<LightCandles>().ToList(); Eq(copies.Count, 3, "another name+"); Eq(copies.Count(c => c.Keywords.Contains(CardKeyword.Exhaust)), 2, "copies exhaust");
-        // 六足形态：第一张攻击
-        await NextTurn(); await Reset(); await Play<SixLeggedForm>(); Eq(await Play<StrikeEntelechia>(), 6, "form needs trace"); await Bleed(10); Eq(await Play<HeavyScythe>(), 18 + 6 * 2, "form doubles recovered blood"); Eq(Trace, 4, "form trace left"); await Calm(); await NextTurn(); Eq(Trace, 4, "form stops drying"); Eq(await Play<RoseShadow>(), 10 + 4 * 2, "form per hit");
-        await Reset(); await Play<SixLeggedForm>(true); await Bleed(10); Eq(await Dmg(() => Play<Replenish>()), 30, "form+ triples, replenish counts"); await Play<GoodbyesMatter>(); await Bleed(3); await Calm(); await NextTurn(); Eq(Energy, 4, "goodbyes works without drying"); Eq(Trace, 3, "form still keeps");
-        await NextTurn(); await Reset(9); { var act = await Add<BloodlessDeath>(PileType.Hand); await Play(act); Eq(Trace, 4, "actuality first price"); await CardPileCmd.Add(act, PileType.Hand); await Play(act); Eq(Trace, 4 + 8, "actuality second price"); await CardPileCmd.Add(act, PileType.Hand); await Play(act); Eq(Trace, 4 + 8 + 12, "actuality third price"); Check(act.Pile?.Type == PileType.Exhaust, "actuality exhausts"); }
+        // 六足形态：每回合 6 下，逐回合变强，算攻击命中
+        await NextTurn(); await Reset(); await Play<SixLeggedForm>(); Eq(await Play<StrikeEntelechia>(), 6, "form leaves cards alone"); await Calm(); Eq(await Dmg(NextTurn), 18, "form first strike"); await Calm(); Eq(await Dmg(NextTurn), 24, "form grows"); await Bleed(12); await Calm(); Eq(await Dmg(NextTurn), 30, "form keeps growing"); Eq(Trace, 2, "form recovers one per hit"); Eq(Energy, 3, "form costs nothing later");
+        await Reset(); await Play<SixLeggedForm>(true); await Power<StrengthPower>(2); await Calm(); Eq(await Dmg(NextTurn), 36, "form+ uses strength"); await Reset(6); await Play<SixLeggedForm>(); await Play<SixLeggedForm>(true); await Calm(); Eq(await Dmg(NextTurn), 42, "two forms strike apart"); await Calm(); Eq(await Dmg(NextTurn), 54, "two forms grow apart");
+        await Reset(); await Play<SixLeggedForm>(); await Play<AGoodStory>(); await Power<ReadyScythePower>(4); await Calm(); Eq(await Dmg(NextTurn), 24, "form blooms, ready scythe waits"); Eq(Me.Creature.Block, 6, "form bloom block"); Eq(await Play<StrikeEntelechia>(), 11, "ready scythe kept for a card");
+        await Reset(); await Play<GoodbyesMatter>(); await Bleed(3); await Calm(); await NextTurn(); Eq(Energy, 4, "goodbyes pays on trace"); Eq(Trace, 2, "trace dries a third");
+        await NextTurn(); await Reset(9); { var act = await Add<BloodlessDeath>(PileType.Hand); await Play(act); Eq(Trace, 1, "actuality first price"); await CardPileCmd.Add(act, PileType.Hand); await Play(act); Eq(Trace, 1 + 5, "actuality second price"); await CardPileCmd.Add(act, PileType.Hand); await Play(act); Eq(Trace, 1 + 5 + 9, "actuality third price"); Check(act.Pile?.Type == PileType.Exhaust, "actuality exhausts"); }
         // 抽牌与机械足、情报
         await Reset(); await Power<FinePlanningPower>(); await Power<MechanicalLegsPower>(3); await Fill(9, PileType.Draw); await NextTurn(); Eq(Hand, 6, "fine planning"); Eq(Me.Creature.Block, 3, "mechanical legs");
         await Reset(); await Fill(3, PileType.Draw); var key0 = await Add<MissCandler>(PileType.Draw); await Choosing(c => c == key0, () => Play<RoseRiverIntel>()); Check(key0.Pile?.Type == PileType.Hand, "intel fetches"); Eq(Hand, 1, "intel fetches one"); await Reset(); await Play<RoseRiverIntel>(); Eq(Hand, 0, "intel with nothing");

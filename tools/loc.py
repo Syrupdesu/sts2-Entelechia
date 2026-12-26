@@ -18,7 +18,7 @@ DefendEntelechia|防御|Defend|获得!Block!点[[格挡]]。|Gain !Block! [[Bloc
 BloodPrimer|以血为引|Blood Primer|[[流血]]!Bleed!。\n获得<E>。|[[Bleed]] !Bleed!.\nGain <E>.
 Extract|萃取|Extract|造成!Damage!点伤害。\n[[萃血]]!Siphon!。|Deal !Damage! damage.\n[[Siphon]] !Siphon!.
 Candle|心烛|Heart Candle|造成!Damage!点伤害。\n回合结束时若在[[手牌]]中，[[燃烧]]!Burn!。\n被其他效果[[消耗]]时，[[燃烧]]!Burn!两次。|Deal !Damage! damage.\nIf in your [[Hand]] at end of turn, [[Burn]] !Burn!.\nIf [[Exhausted]] without being played, [[Burn]] !Burn! twice.
-RiverFerriesYou|血河为你引渡|The River Ferries You|对所有敌人造成!Damage!点伤害2次。\n[[萃血]]!Siphon!。|Deal !Damage! damage to ALL enemies twice.\n[[Siphon]] !Siphon!.
+RiverFerriesYou|血河为你引渡|The River Ferries You|造成!Damage!点伤害。\n[[萃血]]!Siphon!。|Deal !Damage! damage.\n[[Siphon]] !Siphon!.
 ValleyOfRoses|玫瑰盛放的山谷|Valley of Roses|在你的回合开始时，[[流血]]!Amount!，获得<E>并抽1张牌。|At the start of your turn, [[Bleed]] !Amount!, gain <E>, and draw 1 card.
 RoseShadow|玫影|Rose Shadow|造成!Damage!点伤害2次。\n[[萃血]]!Siphon!。|Deal !Damage! damage twice.\n[[Siphon]] !Siphon!.
 ScytheSweep|镰刃横扫|Scythe Sweep|对所有敌人造成!Damage!点伤害。\n[[萃血]]!Siphon!。\n如果你在本回合打出过其他攻击牌，再命中一次。|Deal !Damage! damage to ALL enemies.\n[[Siphon]] !Siphon!.\nIf you played another Attack this turn, hits an additional time.
@@ -85,7 +85,7 @@ BloodlessDeath|圆满实现|Full Actuality|[[流血]]!Bleed!。\n获得<E>，抽
 LongWait|久候|The Long Wait|造成!Damage!点伤害。\n这张牌在[[手牌]]中时，你每打出一张其他牌，本场战斗中它的伤害增加!Growth!点。|Deal !Damage! damage.\nWhile this is in your [[Hand]], playing another card increases its damage by !Growth! this combat.
 PartingOfSoulAndFlesh|灵与欲的惜别|Parting of Soul and Flesh|[[消耗]]你[[手牌]]中的所有[[心烛]]。\n每[[消耗]]一张，敌人失去!Loss!点生命。|[[Exhaust]] all [[Heart Candles]] in your [[Hand]].\nEnemy loses !Loss! HP for each.
 CandlelitDinner|烛光晚宴|Candlelit Dinner|随机对敌人打出{IfUpgraded:show:3X+2|3X}张[[心烛]]。|Play {IfUpgraded:show:3X+2|3X} [[Heart Candles]] on random enemies.
-CountEachOne|一一清点|Count Each One|[[消耗]]任意张手牌，然后抽等量的牌。|[[Exhaust]] any number of cards from your [[Hand]], then draw that many.
+CountEachOne|一一清点|Count Each One|[[消耗]]至多!Max!张手牌。\n每[[消耗]]一张，获得<E>。|[[Exhaust]] up to !Max! cards from your [[Hand]].\nGain <E> for each.
 AsPromised|如约归来|As Promised|将你[[消耗牌堆]]中的所有0{energyPrefix:energyIcons(1)}牌放入你的[[手牌]]。\n（会取回牌的牌除外）|Put ALL 0{energyPrefix:energyIcons(1)} cards from your [[Exhaust Pile]] into your [[Hand]].\n(Except cards that return cards.)
 Replenish|重盈|Replenish|收回你的全部[[血痕]]。\n如果你的生命值低于一半，回复!Heal!点生命。|Recover all of your [[Blood Trace]].\nIf you are below half HP, heal !Heal! HP.
 PayInBlood|以血代酬|Pay in Blood|本回合你的牌不再消耗能量，改为每1点耗能[[流血]]!Bleed!。\n（X费牌除外）|This turn, your cards cost no Energy. Instead, [[Bleed]] !Bleed! for each Energy they would cost.\n(Except X-cost cards.)
@@ -98,7 +98,7 @@ WhereRosesBloom|玫瑰盛开之处|Where Roses Bloom|每当你[[消耗]]牌，�
 MemoriesAreReal|回忆不是假的|Memories Are Real|在你的回合开始时，你可以将[[消耗牌堆]]中的!Amount!张牌放入你的[[手牌]]。\n（不能选择会取回牌的牌）|At the start of your turn, you may put !Amount! card from your [[Exhaust Pile]] into your [[Hand]].\n(Cannot choose cards that return cards.)
 SheIsTheRiver|她就是血河|She Is the River|在本回合和接下来的!More!个回合中，你失去生命时，改为获得等量[[血痕]]，且[[血痕]]不会干涸。\n到期时，失去等同于[[血痕]]的生命。|This turn and the next !More! turns, HP you would lose becomes [[Blood Trace]] instead, and it does not dry.\nWhen this ends, lose HP equal to your [[Blood Trace]].
 GoodbyesMatter|不否认告别|Goodbyes Matter|回合结束时，如果你有[[血痕]]，下个回合获得<E>{IfUpgraded:show:并抽1张牌|}。|If you have [[Blood Trace]] at the end of your turn, gain <E>{IfUpgraded:show: and draw 1 card|} next turn.
-SixLeggedForm|六足形态|Six-Legged Form|你的[[血痕]]不再干涸。\n每当你收回[[血痕]]，对随机一名敌人造成!Amount!倍于收回量的伤害。|Your [[Blood Trace]] no longer dries.\nWhenever you recover [[Blood Trace]], deal !Amount! times that much damage to a random enemy.
+SixLeggedForm|六足形态|Six-Legged Form|在你的回合开始时，攻击随机敌人6次，每次造成!Amount!点伤害。\n此后每回合，每次伤害增加1点。|At the start of your turn, attack random enemies 6 times for !Amount! damage each.\nThis damage increases by 1 every turn.
 FinePlanning|卓越规划|Fine Planning|在你的回合开始时，额外抽!Amount!张牌。|At the start of your turn, draw !Amount! additional card.
 Transfusion|输血|Transfusion|[[流血]]!Bleed!。\n另一名玩家获得<E>并抽!Cards!张牌。|[[Bleed]] !Bleed!.\nAnother player gains <E> and draws !Cards! card.
 DanceTogether|共舞|Dance Together|本回合，另一名玩家的攻击每次命中额外造成!Edge!点伤害，并为你收回!Siphon!点[[血痕]]。|This turn, another player's Attacks deal !Edge! additional damage per hit and recover !Siphon! of your [[Blood Trace]].
@@ -162,7 +162,7 @@ power('GoodbyesDrawPower', '不否认告别+', 'Goodbyes Matter+', '回合结束
 power('PayInBloodPower', '以血代酬', 'Pay in Blood', '本回合你的牌不消耗能量，改为每1点耗能[[流血]]{A}。\n（X费牌除外）', 'Your cards cost no Energy this turn. Instead, [[Bleed]] {A} for each Energy they would cost.\n(Except X-cost cards.)')
 power('MechanicalLegsPower', '机械足', 'Mechanical Legs', '在你的回合开始时，获得{A}点[[格挡]]。', 'At the start of your turn, gain {A} [[Block]].')
 power('ScytheLaidDownPower', '放下镰刀', 'Scythe Laid Down', '你在本回合不能打出攻击牌。', 'You cannot play Attacks this turn.')
-power('SixLeggedFormPower', '六足形态', 'Six-Legged Form', '你的[[血痕]]不再干涸。每当你收回[[血痕]]，对随机一名敌人造成{A}倍于收回量的伤害。', 'Your [[Blood Trace]] no longer dries. Whenever you recover it, deal {A} times that much damage to a random enemy.')
+power('SixLeggedFormPower', '六足形态', 'Six-Legged Form', '在你的回合开始时，攻击随机敌人6次，每次造成{A}点伤害。然后伤害增加1点。', 'At the start of your turn, attack random enemies 6 times for {A} damage each. Then increase this damage by 1.')
 power('FinePlanningPower', '卓越规划', 'Fine Planning', '在你的回合开始时，额外抽{A}张牌。', 'At the start of your turn, draw {A} additional cards.')
 power('StepsInBloomPower', '步步生花', 'Steps in Bloom', '你的攻击每次命中，额外造成{A}点伤害，并获得[blue]{Guard}[/blue]点[[格挡]]。', 'Each hit of your Attacks deals {A} additional damage and gains you [blue]{Guard}[/blue] [[Block]].')
 power('ValleyOfRosesPower', '玫瑰盛放的山谷', 'Valley of Roses', '在你的回合开始时，[[流血]]{A}，获得1点能量并抽1张牌。', 'At the start of your turn, [[Bleed]] {A}, gain 1 Energy, and draw 1 card.')

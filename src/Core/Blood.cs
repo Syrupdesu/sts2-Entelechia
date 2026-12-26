@@ -49,12 +49,17 @@ public static class Blood
         foreach (var l in Listeners(player)) await l.OnBled(ctx, player, count.Value);
     }
 
-    /// <summary>收回至多 <paramref name="max"/> 点血痕，返回实际收回的数量。</summary>
-    public static async Task<int> Recover(PlayerChoiceContext ctx, Player player, int max)
+    /// <summary>
+    /// 收回至多 <paramref name="max"/> 点血痕，返回实际收回的数量。
+    /// <paramref name="quick"/>：不停顿。攻击每命中一个敌人都收一次，每次停半秒，群攻多段会卡好几秒。
+    /// </summary>
+    public static async Task<int> Recover(PlayerChoiceContext ctx, Player player, int max, bool quick = false)
     {
         if (player.Creature.GetPower<BloodTracePower>() is not { } trace || player.Creature.IsDead) return 0;
         var amount = Math.Min(max, trace.Amount);
         if (amount <= 0) return 0;
+        // 在异步方法里设置，返回后自动还原，不影响调用者
+        SkipPause.Active.Value = quick;
         await PowerCmd.ModifyAmount(ctx, trace, -amount, player.Creature, null, silent: true);
         await CreatureCmd.Heal(player.Creature, amount, playAnim: false);
         return amount;

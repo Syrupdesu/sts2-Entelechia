@@ -20,7 +20,7 @@ public sealed class ReadyScythePower : EntPower
 
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? card, CardPlay? play)
     {
-        if (!IsMyAttack(dealer, card, props) || card!.Type != CardType.Attack) return 0;
+        if (!IsMyAttack(dealer, card, props) || card?.Type != CardType.Attack) return 0;
         var d = GetInternalData<Data>();
         return d.Card == null ? Amount : d.Card == card ? d.Spent : 0;
     }
@@ -335,15 +335,36 @@ public sealed class ScytheLaidDownPower : ThisTurnPower
     public override bool ShouldPlay(CardModel card, AutoPlayType autoPlayType) => card.Owner != Owner.Player || card.Type != CardType.Attack;
 }
 
-/// <summary>六足形态：血痕不干涸；每次收回血痕，按倍数伤害随机敌人。</summary>
-public sealed class SixLeggedFormPower : EntPower, IBloodListener, IKeepsTrace
+/// <summary>六足形态：每回合开始时攻击随机敌人 6 次，然后变强。层数是每次的伤害；每张牌各算各的，才能各自变强。</summary>
+public sealed class SixLeggedFormPower : EntPower
 {
-    public async Task OnSiphoned(PlayerChoiceContext ctx, Player player, int amount)
+    private const int Legs = 6;
+    public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<BloodTracePower>()];
+
+    /// <summary>正在出击。这几下没有对应的牌，靠它认出是攻击，好收回血痕。</summary>
+    public bool Striking { get; private set; }
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext ctx, Player player)
     {
-        if (Owner.CombatState is not { } combat || combat.HittableEnemies.Count == 0) return;
-        var target = player.RunState.Rng.CombatTargets.NextItem(combat.HittableEnemies)!;
+        if (!IsMine(player)) return;
         Flash();
-        await CreatureCmd.Damage(ctx, [target], amount * Amount, ValueProp.Unpowered, Owner);
+        await CreatureCmd.TriggerAnim(Owner, "Attack", player.Character.AttackAnimDelay);
+        AssertMutable();
+        Striking = true;
+        try
+        {
+            for (var i = 0; i < Legs; i++)
+            {
+                if (Owner.IsDead || CombatManager.Instance.IsOverOrEnding || Owner.CombatState?.HittableEnemies is not { Count: > 0 } enemies) return;
+                var target = player.RunState.Rng.CombatTargets.NextItem(enemies)!;
+                VfxCmd.PlayOnCreatureCenter(target, "vfx/vfx_attack_slash");
+                await CreatureCmd.Damage(ctx, [target], Amount, ValueProp.Move, Owner);
+                await Cmd.CustomScaledWait(.05f, .1f);
+            }
+        }
+        finally { Striking = false; }
+        if (!Owner.IsDead && !CombatManager.Instance.IsOverOrEnding) await PowerCmd.ModifyAmount(ctx, this, 1, Owner, null, silent: true);
     }
 }
 
@@ -398,7 +419,7 @@ public sealed class DanceTogetherPower : ThisTurnPower
     public override async Task AfterDamageGiven(PlayerChoiceContext ctx, Creature? dealer, DamageResult result, ValueProp props, Creature target, CardModel? card)
     {
         if (IsMyAttack(dealer, card, props) && result.UnblockedDamage > 0 && Applier?.Player is { } partner)
-            await BloodTracePower.Siphon(ctx, partner, Siphon);
+            await BloodTracePower.Siphon(ctx, partner, Siphon, quick: true);
     }
 }
 

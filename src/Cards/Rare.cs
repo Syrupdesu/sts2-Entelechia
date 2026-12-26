@@ -89,7 +89,7 @@ public sealed class FerryAcross : EntCard
 public sealed class BloodlessDeath : EntCard
 {
     private decimal _paid;
-    public BloodlessDeath() : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self) { WithBleed(4); WithVar("More", 4); WithEnergy(1, 1); WithCards(2); WithCandles(1); WithKeywords(CardKeyword.Exhaust); }
+    public BloodlessDeath() : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self) { WithBleed(1); WithVar("More", 4); WithEnergy(1, 1); WithCards(2); WithCandles(1); WithKeywords(CardKeyword.Exhaust); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await Cast();
@@ -159,11 +159,11 @@ public sealed class CandlelitDinner : EntCard
 /// <summary>一一清点</summary>
 public sealed class CountEachOne : EntCard
 {
-    public CountEachOne() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { WithKeywords(CardKeyword.Exhaust); WithCostUpgradeBy(-1); }
+    public CountEachOne() : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self) { WithVar("Max", 2, 1); WithEnergy(1); WithTip(CardKeyword.Exhaust); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var n = await ExhaustFromHand(ctx, 0, CardPile.MaxCardsInHand);
-        await CardPileCmd.Draw(ctx, n, Owner);
+        var n = await ExhaustFromHand(ctx, 0, N("Max"));
+        if (n > 0) await PlayerCmd.GainEnergy(n * DynamicVars.Energy.IntValue, Owner);
     }
 }
 
@@ -280,7 +280,7 @@ public sealed class GoodbyesMatter : EntPowerCard<GoodbyesMatterPower>
 }
 
 /// <summary>六足形态</summary>
-public sealed class SixLeggedForm : EntPowerCard<SixLeggedFormPower> { public SixLeggedForm() : base(3, CardRarity.Rare, 2, 1) => WithTip(typeof(BloodTracePower)); }
+public sealed class SixLeggedForm : EntPowerCard<SixLeggedFormPower> { public SixLeggedForm() : base(3, CardRarity.Rare, 3, 1) => WithTip(typeof(BloodTracePower)); }
 
 /// <summary>卓越规划</summary>
 public sealed class FinePlanning : EntPowerCard<FinePlanningPower> { public FinePlanning() : base(1, CardRarity.Rare) => WithCostUpgradeBy(-1); }

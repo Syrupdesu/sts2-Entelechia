@@ -8,7 +8,9 @@ public abstract class EntPower : CustomPowerModel
     public override string? CustomBigIconPath => Main.Image("powers/" + GetType().Name);
 
     protected bool IsMine(Player? player) => player != null && player == Owner.Player;
-    protected bool IsMyAttack(Creature? dealer, CardModel? card, ValueProp props) => dealer == Owner && card != null && props.IsPoweredAttack();
+    /// <summary>攻击牌，或六足形态的攻击。后者没有对应的牌，<paramref name="card"/> 为空。</summary>
+    protected bool IsMyAttack(Creature? dealer, CardModel? card, ValueProp props) =>
+        dealer == Owner && props.IsPoweredAttack() && (card != null || Owner.Powers.Any(p => p is SixLeggedFormPower { Striking: true }));
 }
 
 /// <summary>本回合结束时移除。</summary>
@@ -32,13 +34,13 @@ public sealed class BloodTracePower : EntPower
     public override async Task AfterDamageGiven(PlayerChoiceContext ctx, Creature? dealer, DamageResult result, ValueProp props, Creature target, CardModel? card)
     {
         if (!IsMyAttack(dealer, card, props) || result.UnblockedDamage <= 0 || target.Side == Owner.Side || Owner.Player is not { } player) return;
-        await Siphon(ctx, player, 1 + ((card as EntCard)?.SiphonAmount ?? 0));
+        await Siphon(ctx, player, 1 + ((card as EntCard)?.SiphonAmount ?? 0), quick: true);
     }
 
-    public static async Task Siphon(PlayerChoiceContext ctx, Player player, int amount)
+    public static async Task Siphon(PlayerChoiceContext ctx, Player player, int amount, bool quick = false)
     {
         if (amount <= 0) return;
-        var got = await Blood.Recover(ctx, player, amount);
+        var got = await Blood.Recover(ctx, player, amount, quick);
         if (got <= 0) return;
         foreach (var l in Blood.Listeners(player)) await l.OnSiphoned(ctx, player, got);
     }

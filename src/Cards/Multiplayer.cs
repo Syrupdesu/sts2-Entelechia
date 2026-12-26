@@ -22,7 +22,7 @@ public sealed class Transfusion : PartnerCard
 /// <summary>共舞</summary>
 public sealed class DanceTogether : PartnerCard
 {
-    public DanceTogether() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyAlly) { WithVar("Edge", 4, 2); WithSiphon(2); }
+    public DanceTogether() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyAlly) { WithVar("Edge", 4); WithSiphon(2); WithCostUpgradeBy(-1); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await Cast();

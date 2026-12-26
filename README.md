@@ -6,18 +6,6 @@
 
 ![部分卡牌](docs/cards.jpg)
 
-## 怎么玩
-
-**每回合都在算：这回合敢流多少血，趁它没干，靠攻击收回多少。**
-
-- **流血**：失去生命，换来能量、抽牌和高数值。流掉的血变成**血痕**。
-- **血痕**：还能收回的生命。攻击每次命中并造成伤害，就收回 1 点；回合结束时会干涸三分之一。
-- **心烛**：0 费的小攻击，留在手里会自己燃烧。
-
-三个流派：**血镰**（多段攻击，一回合爆发）、**心烛**（持续燃烧，最后一次吹熄）、**告别**（精简牌组，让少数几张牌从消耗牌堆反复回来）。
-
-全部卡牌和设计思路见 [DESIGN.md](DESIGN.md)。
-
 ## 安装
 
 1. 先装好 [BaseLib](https://github.com/Alchyr/BaseLib-StS2) 3.4.5 或更高版本。
@@ -25,7 +13,7 @@
 
 > To install, get BaseLib first, then extract the `Entelechia` folder from the latest release into the game's `mods` folder.
 
-## 自己编译
+## 编译
 
 需要 .NET SDK 9 或更高版本、Godot 4.5.1、Python 3、Bash，以及装好 BaseLib 的游戏。
 
