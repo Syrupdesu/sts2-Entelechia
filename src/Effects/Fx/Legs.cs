@@ -4,20 +4,22 @@ using Figure = Entelechia.Character.EntelechiaFigure;
 namespace EntelechiaFX;
 
 /// <summary>
-/// 六足形态：原设里收在裙下的机械足从腰后展开。部件和骨骼动画取自方舟默认皮肤的三技能。
+/// 六足形态：原设里收在裙下的机械足从腰后展开。方舟小人用方舟默认皮肤三技能的部件和骨骼动画，Q 版用 <see cref="ChibiLegs"/>。
 /// 出击时在原地挥动，一侧高举、劈下，刀光落在敌人身上；战斗结束收回裙下。
 /// </summary>
 /// <remarks>由 <see cref="Aura"/> 持有，坐标都在它的后层里。</remarks>
 internal sealed class Legs
 {
     private const float Unfold = .6f, Fold = .5f; // 展开、收起各用几秒（原动画都是 0.33 秒）
-    private const float High = .86f, Down = .47f, Rest = 1.33f; // Skill_3_Loop_A 里高举、劈到底、回到待机的时刻
+    public const float High = .86f, Down = .47f, Rest = 1.33f; // Skill_3_Loop_A 里高举、劈到底、回到待机的时刻
     private const float Hold = .10f, Trail = .22f; // 劈到底停多久；身边的刀光留多久
 
-    private sealed class Side { public float Sign, At = Rest, Goal = Rest, Hit = 9, Power = 1; public readonly Mesh Body = new(); public readonly List<Vector2> Tips = []; }
+    private sealed class Side { public float Sign, At = Rest, Goal = Rest, Hit = 9, Power = 1, Size; public readonly Mesh Body = new(); public readonly List<Vector2> Tips = []; }
     private readonly Side[] _sides = [new Side { Sign = 1 }, new Side { Sign = -1 }];
     private float _form, _idle, _quiet, _borrow, _rush, _slam = -1;
     private int _next;
+    private Vector2 _hip;
+    private Rig? _rig;
     public bool On { get; private set; }
 
     /// <summary>回合开始，两侧的足高高抬起。</summary>
@@ -46,15 +48,17 @@ internal sealed class Legs
         On = on; _idle += dt; _quiet += dt; _borrow -= dt; on |= _borrow > 0;
         if (_slam >= 0 && (_slam -= dt) < 0) { _form = 1; _quiet = 0; foreach (var s in _sides) { (s.Hit, s.Power, s.Goal) = (0, 1.25f, High); s.Tips.Clear(); } }
         _form = on ? Math.Min(1, _form + dt / (On || _borrow <= 0 ? Unfold : _rush)) : Math.Max(0, _form - dt / Fold);
-        if (_form <= 0 || Rig.Get() is not { } rig) { foreach (var s in _sides) s.Body.Clear(); return; }
+        _hip = hip; _rig = Figure.IsChibi ? null : Rig.Get(); // 外观可以在战斗中途换
+        if (_form <= 0) { foreach (var s in _sides) s.Body.Clear(); return; }
         if (_quiet > .55f) foreach (var s in _sides) s.Goal = Rest;
         foreach (var s in _sides)
         {
             s.Hit += dt;
             var size = scale * (1 + .16f * s.Power * (1 - Ease.Span(s.Hit, .06f, .3f))); // 挥动的一瞬略微放大
-            if (s.Hit < Trail && s.Tips.Count == 0) Arc(rig, s, hip, size);
+            s.Size = size; if (s.Hit < Trail && s.Tips.Count == 0) Arc(_rig, s, hip, size);
             // 瞬间劈到底，之后抬回去
             if (s.Hit < Hold) s.At = Mathf.Lerp(s.At, Down, 1 - MathF.Exp(-60 * dt)); else s.At = Mathf.Lerp(s.At, s.Goal, 1 - MathF.Exp(-(s.Goal == Rest ? 7 : 13) * dt));
+            if (_rig is not { } rig) { s.Body.Clear(); continue; }
             if (!on) rig.Pose("Skill_3_End", (1 - _form) * rig.Length("Skill_3_End"));
             else if (_form < 1) rig.Pose("Skill_3_Begin", _form * rig.Length("Skill_3_Begin"));
             else if (s.At > Rest - .02f) rig.Pose("Skill_3_Idle", _idle % rig.Length("Skill_3_Idle"));
@@ -64,12 +68,13 @@ internal sealed class Legs
     }
 
     /// <summary>足刃从高举劈到底，刃尖扫过的弧。</summary>
-    private static void Arc(Rig rig, Side s, Vector2 hip, float scale)
+    private static void Arc(Rig? rig, Side s, Vector2 hip, float scale)
     {
         s.Tips.Clear();
         for (var i = 0; i <= 24; i++)
         {
-            rig.Pose("Skill_3_Loop_A", Mathf.Lerp(High, Down, i / 24f));
+            var at = Mathf.Lerp(High, Down, i / 24f); if (rig == null) { s.Tips.Add(ChibiLegs.Tip(s.Sign, hip, scale, at)); continue; }
+            rig.Pose("Skill_3_Loop_A", at);
             if (rig.Tip(s.Sign, hip, scale) is { } tip) s.Tips.Add(tip);
         }
     }
@@ -79,7 +84,7 @@ internal sealed class Legs
     {
         foreach (var s in _sides)
         {
-            s.Body.Paint(canvas);
+            if (_rig == null) ChibiLegs.Paint(k, s.Sign, _hip, s.Size, _form, s.At, _idle); else s.Body.Paint(canvas);
             if (s.Hit >= Trail || s.Tips.Count < 3) continue;
             // 刀光从起手处开始消散，追着刃尖收拢
             var tail = Ease.Span(s.Hit, .03f, Trail); var fade = 1 - Ease.Span(s.Hit, .12f, Trail);

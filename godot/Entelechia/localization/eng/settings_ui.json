@@ -3,7 +3,7 @@
   "ENTELECHIA-FIGURE.title": "Character Model",
   "ENTELECHIA-FIGURE.Arknights": "Arknights",
   "ENTELECHIA-FIGURE.Chibi": "Chibi",
-  "ENTELECHIA-FIGURE.hover.desc": "Which model Entelechia uses in combat, at rest sites, in shops and on the character select screen. Applies immediately and only affects your own screen.",
+  "ENTELECHIA-FIGURE.hover.desc": "Which model Entelechia uses in combat, at rest sites, in shops and on the character select screen. Her mechanical legs change to match. Applies immediately and only affects your own screen.",
   "ENTELECHIA-EFFECTS.title": "Card Effects",
   "ENTELECHIA-EFFECTS.hover.desc": "Custom visuals and sounds for Entelechia's cards and powers. When off, the game's own effects are used instead. Applies immediately, only affects your own screen and never changes the rules.",
   "ENTELECHIA-EFFECT_VOLUME.title": "Card Effect Volume",

@@ -45,7 +45,7 @@ Q 版的零件由 `tools/parts.py` 生成，动作在 `src/Character/Chibi.cs`�
 
 > Every card has its own visual effects. Turn them off or change their volume in the mod settings; the game's own effects are used when they are off.
 
-六足形态的机械足取自《明日方舟》，同样只在预编译包里。自己编译的版本没有机械足，其余动效都在。怎么改动效、怎么录样片，见 [docs/effects.md](docs/effects.md)。
+六足形态的机械足跟着角色外观走：Q 版小人用自己画的，明日方舟小人用方舟的（同样只在预编译包里）。怎么改动效、怎么录样片，见 [docs/effects.md](docs/effects.md)。
 
 ## 目录
 

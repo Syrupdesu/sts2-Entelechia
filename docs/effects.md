@@ -14,7 +14,9 @@
 | `Fx/Act.cs`、`Fx/Props.cs` | 一小段演出的骨架和局部坐标画笔；镰刀、蜡烛、房子这些道具 |
 | `Fx/Skills.cs`、`Fx/PowerCards.cs` | 技能牌、能力牌，一张牌一段 |
 | `assets/sfx/`、`tools/synth.py` | 音效，全部合成，没有采样 |
-| `assets/legs.*`、`tools/legs.py` | 机械足，取自方舟，不进仓库 |
+| `Fx/Legs.cs` | 机械足什么时候抬、什么时候劈，两种外观共用 |
+| `Fx/ChibiLegs.cs` | Q 版的机械足，全部现画，没有贴图 |
+| `assets/legs.*`、`tools/legs.py` | 方舟小人的机械足，取自方舟，不进仓库 |
 
 ## 开关
 
@@ -29,6 +31,7 @@
 - 等结算通知才退场的动效，都要有时限保险。
 - 战斗结束时 `IsInProgress` 不会马上变，收场判断用 `IsOverOrEnding`。
 - 机械足的原动画在不同片段里左右对调，按实际位置分侧，不要按部件名分。
+- 机械足像翅膀一样从腰后张开，只在原地挥，不撑地、不伸到敌人身上。
 
 ## 补丁
 
