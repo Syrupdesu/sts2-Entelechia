@@ -25,7 +25,7 @@ public static class Battle
 
     public static int HandSpace(Player player) => CardPile.MaxCardsInHand - PileType.Hand.GetPile(player).Cards.Count;
 
-    /// <summary>从消耗牌堆选牌放回手牌，不会超过手牌上限。取回类的牌不能被取回：两张“如约归来”会互相取回，形成零费无限。</summary>
+    /// <summary>从消耗牌堆选牌放回手牌，不会超过手牌上限。取回类的牌不能被取回：两张“重逢”会互相取回，形成零费无限。</summary>
     public static async Task<List<CardModel>> Recall(PlayerChoiceContext ctx, Player player, int count, LocString prompt, bool optional = false)
     {
         var n = Math.Min(count, HandSpace(player));
@@ -36,7 +36,7 @@ public static class Battle
         return picked;
     }
 
-    public static bool CanRecall(CardModel card) => card is not (PassingGlance or Reunion or AsPromised or HighnessVision);
+    public static bool CanRecall(CardModel card) => card is not (PassingGlance or Reunion or HighnessVision);
 
     public static LocString Prompt(string key) => new("card_selection", "ENTELECHIA-" + key);
 }

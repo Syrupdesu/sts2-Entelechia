@@ -15,7 +15,7 @@ for x; do case $x in
   dump) ALL_MODS=1 HEADLESS=1 SPEED=4 TMO=90 t $x r dump SEED1 zhs;;
   arena) ALL_MODS=1 HEADLESS=1 SPEED=8 EXTRA="--en-instant --en-char=$CHAR --en-jobs=Z:$JOBS ${ARENA:-}" t $x r arena SEED1 zhs;;
   victory) HEADLESS=1 SPEED=4 TMO=60 t $x r victory SEED1 zhs;;
-  ending|model|select) SPEED=1 TMO=90 t $x r $x SEED1 zhs;;
+  ending|model|select) SPEED=1 TMO=120 t $x r $x SEED1 zhs;;
   over*) SPEED=1 TMO=60 EXTRA="--en-room=${x#over_}" t $x r over SEED1 zhs;;
   RUN*) HEADLESS=1 SPEED=8 TMO=900 EXTRA=--en-instant t $x r run $x zhs;;
 esac; done

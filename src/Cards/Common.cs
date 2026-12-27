@@ -87,7 +87,7 @@ public sealed class SmallSip : EntCard
 /// <summary>血线</summary>
 public sealed class BloodThread : EntCard
 {
-    public BloodThread() : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { WithBleed(2); WithDamage(9, 3); }
+    public BloodThread() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { WithBleed(2); WithDamage(7, 3); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await Bleed(ctx, play);
@@ -163,7 +163,7 @@ public sealed class CandleShadow : EntCard
 /// <summary>善后</summary>
 public sealed class TidyUp : EntCard
 {
-    public TidyUp() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self) { WithCards(1, 1); WithBlock(3); WithTip(CardKeyword.Exhaust); }
+    public TidyUp() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { WithCards(1); WithBlock(3, 2); WithTip(CardKeyword.Exhaust); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 没有牌可消耗时什么也不做，否则两张善后能互相抽着空转
@@ -206,7 +206,7 @@ public sealed class BloodVeil : EntCard
 /// <summary>每一滴血</summary>
 public sealed class EveryDropSpeaks : EntCard
 {
-    public EveryDropSpeaks() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self) { WithBleed(3); WithCards(2); WithKeyword(CardKeyword.Exhaust, UpgradeType.Remove); }
+    public EveryDropSpeaks() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { WithBleed(3); WithCards(2); WithKeyword(CardKeyword.Exhaust, UpgradeType.Remove); }
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await Bleed(ctx, play);

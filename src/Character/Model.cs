@@ -5,7 +5,7 @@ using Spine38;
 
 namespace Entelechia.Character;
 
-/// <summary>战斗模型：在游戏里实时计算 Spine 3.8 骨骼并画出来，帧率跟随屏幕。</summary>
+/// <summary>角色模型：战斗小人，以及火堆、商店里的基建小人。在游戏里实时计算 Spine 3.8 骨骼并画出来，帧率跟随屏幕。</summary>
 /// <remarks>
 /// 游戏自带的 Spine 只认 4.2，所以用 tools/spinebake/Skeleton.cs 自己算。
 /// <see cref="AnimatedSprite2D"/> 只当计时器（它的每一帧都是空图），游戏和 BaseLib 照常对它播放动画。
@@ -25,11 +25,23 @@ internal static class Model
         ["PowerUp"] = [("Skill_1", .2f, 1.33f)],
         ["Hit"] = [("Die", 0, .3f)],
         ["Die"] = [("Die", 0, 1)],
+        // 基建小人：各段首尾姿势相同，可以无缝连播。整理衣帽那段很宽，联机时会挡住队友，只在单人时播
+        ["Sit"] = [("Sit", 0, 4)],
+        ["Browse"] = [Relax, Relax, ("Interact", 0, 3.6667f), Relax, Relax, ("Special", 0, 10.8333f)],
+        ["BrowseTogether"] = [Relax, Relax, ("Interact", 0, 3.6667f), Relax],
     };
+    private static (string, float, float) Relax => ("Relax", 0, 4);
+    private static bool InRoom(string animation) => animation is "Sit" or "Browse" or "BrowseTogether";
+
+    /// <summary>一套骨骼和它的图集坐标。两套共用一张贴图。</summary>
+    private sealed class Rig(string name)
+    {
+        public readonly Skeleton Bones = new(Asset(name + ".skel"));
+        public readonly Dictionary<string, Region> Atlas = Region.Load(System.Text.Encoding.UTF8.GetString(Asset(name + ".atlas")).Split('\n'));
+    }
 
     private static SpriteFrames? _clock;
-    private static Skeleton? _skeleton;
-    private static Dictionary<string, Region> _atlas = [];
+    private static Rig? _battle, _room;
     private static Texture2D? _texture;
     private static Vector2 _size;
 
@@ -46,7 +58,8 @@ internal static class Model
     }
 
     /// <summary>脚底在原点的小人，播完回到待机；倒下则停在最后一帧。</summary>
-    public static AnimatedSprite2D Sprite(string animation)
+    /// <param name="offset">从循环的随机位置开始，联机时几个人的动作才不会整齐划一。</param>
+    public static AnimatedSprite2D Sprite(string animation, bool offset = false)
     {
         var sprite = new AnimatedSprite2D { SpriteFrames = _clock ??= Load(), TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
         sprite.AnimationFinished += () => { if (sprite.Animation != "Die") sprite.Play("Idle"); };
@@ -61,25 +74,25 @@ internal static class Model
         sprite.TreeEntered += () => sprite.GetTree().ProcessFrame += Tick;
         sprite.TreeExiting += () => sprite.GetTree().ProcessFrame -= Tick;
         sprite.Play(animation);
+        if (offset) sprite.Frame = (int)(GD.Randi() % (uint)sprite.SpriteFrames.GetFrameCount(animation));
         return sprite;
     }
 
     public static AnimatedSprite2D? Find(NCreatureVisuals v) => v.GetNodeOrNull("%Visuals") is AnimatedSprite2D s && s.SpriteFrames == _clock ? s : null;
 
     /// <summary>方舟素材不随源码分发；没有它编译出来的版本用原版角色占位。</summary>
-    public static bool Available { get; } = Assembly.GetExecutingAssembly().GetManifestResourceInfo("model.png") != null;
+    public static bool Available { get; } = Assembly.GetExecutingAssembly().GetManifestResourceInfo("build.skel") != null;
 
-    private static byte[] Asset(string ext)
+    private static byte[] Asset(string name)
     {
-        using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("model." + ext) ?? throw new FileNotFoundException("model." + ext);
+        using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name) ?? throw new FileNotFoundException(name);
         var b = new byte[s.Length]; s.ReadExactly(b); return b;
     }
 
     private static SpriteFrames Load()
     {
-        _skeleton = new Skeleton(Asset("skel"));
-        _atlas = Region.Load(System.Text.Encoding.UTF8.GetString(Asset("atlas")).Split('\n'));
-        var image = new Image(); image.LoadPngFromBuffer(Asset("png")); image.FixAlphaEdges(); image.GenerateMipmaps();
+        (_battle, _room) = (new("model"), new("build"));
+        var image = new Image(); image.LoadPngFromBuffer(Asset("model.png")); image.FixAlphaEdges(); image.GenerateMipmaps();
         _texture = ImageTexture.CreateFromImage(image); _size = _texture.GetSize();
 
         var blank = ImageTexture.CreateFromImage(Image.CreateEmpty(1, 1, false, Image.Format.Rgba8));
@@ -89,7 +102,7 @@ internal static class Model
         {
             o.AddAnimation(name);
             o.SetAnimationSpeed(name, Ticks);
-            o.SetAnimationLoop(name, name is "Idle" or "Relaxed");
+            o.SetAnimationLoop(name, name is "Idle" or "Relaxed" || InRoom(name));
             for (var n = Math.Max(1, (int)MathF.Round(parts.Sum(p => p.To - p.From) * Ticks)); n > 0; n--) o.AddFrame(name, blank);
         }
         return o;
@@ -101,7 +114,7 @@ internal static class Model
 
     private static void Paint(AnimatedSprite2D sprite)
     {
-        if (_skeleton is not { } sk || !Clips.TryGetValue(sprite.Animation, out var parts)) return;
+        if ((InRoom(sprite.Animation) ? _room : _battle) is not { Bones: var sk } rig || !Clips.TryGetValue(sprite.Animation, out var parts)) return;
         var time = (sprite.Frame + sprite.FrameProgress) / Ticks; var i = 0;
         while (i < parts.Length - 1 && time >= parts[i].To - parts[i].From) { time -= parts[i].To - parts[i].From; i++; }
         sk.Pose(sk.Anims.First(a => a.Name == parts[i].Name), Math.Min(parts[i].From + time, parts[i].To));
@@ -112,17 +125,17 @@ internal static class Model
         {
             var slot = sk.Slots[n]; var a = sk.Find(slot, n);
             if (a is { Type: 6 }) { clip = Ears(sk.Points(slot, a)); clipEnd = a.End; }
-            else if (a is { Type: 0 or 2 } && slot.Rgba[3] > .004f) Add(sk, slot, a, clip);
+            else if (a is { Type: 0 or 2 } && slot.Rgba[3] > .004f) Add(rig, slot, a, clip);
             if (clip != null && n == clipEnd) clip = null;
         }
         if (Indices.Count > 0)
             RenderingServer.CanvasItemAddTriangleArray(sprite.GetCanvasItem(), Indices.ToArray(), Points.ToArray(), Colors.ToArray(), Uvs.ToArray(), null, null, _texture!.GetRid());
     }
 
-    private static void Add(Skeleton sk, Slot slot, Att a, List<Vector2[]>? clip)
+    private static void Add(Rig rig, Slot slot, Att a, List<Vector2[]>? clip)
     {
-        var region = _atlas[a.Path]; var c = Skeleton.Rgba(a.Color); var s = slot.Rgba;
-        var (pts, uv, tri) = sk.Shape(slot, a, region);
+        var region = rig.Atlas[a.Path]; var c = Skeleton.Rgba(a.Color); var s = slot.Rgba;
+        var (pts, uv, tri) = rig.Bones.Shape(slot, a, region);
         var color = new Color(c[0] * s[0], c[1] * s[1], c[2] * s[2], c[3] * s[3]);
         (Vector2 P, Vector2 T) At(int i) { var (u, v) = region.Map(uv[i * 2], uv[i * 2 + 1]); return (new(pts[i * 2] * Scale, -pts[i * 2 + 1] * Scale), new Vector2(u, v) / _size); }
         void Put((Vector2 P, Vector2 T) v) { Points.Add(v.P); Uvs.Add(v.T); Colors.Add(color); }

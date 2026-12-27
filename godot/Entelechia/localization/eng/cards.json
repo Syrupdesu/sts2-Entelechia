@@ -146,7 +146,7 @@
   "ENTELECHIA-COUNT_EACH_ONE.title": "Count Each One",
   "ENTELECHIA-COUNT_EACH_ONE.description": "[gold]Exhaust[/gold] up to {Max:diff()} cards from your [gold]Hand[/gold].\nGain {Energy:energyIcons()} for each.",
   "ENTELECHIA-AS_PROMISED.title": "As Promised",
-  "ENTELECHIA-AS_PROMISED.description": "Put ALL 0{energyPrefix:energyIcons(1)} cards from your [gold]Exhaust Pile[/gold] into your [gold]Hand[/gold].\n(Except cards that return cards.)",
+  "ENTELECHIA-AS_PROMISED.description": "{IfUpgraded:show:[gold]Upgrade[/gold] and play|Play} every [gold]Heart Candle[/gold] in your [gold]Exhaust Pile[/gold] on the enemy.{InCombat:\n(Plays {Spent:diff()} [gold]{Spent:plural:Heart Candle|Heart Candles}[/gold])|}",
   "ENTELECHIA-REPLENISH.title": "Replenish",
   "ENTELECHIA-REPLENISH.description": "Recover all of your [gold]Blood Trace[/gold].\nIf you are below half HP, heal {Heal:diff()} HP.",
   "ENTELECHIA-PAY_IN_BLOOD.title": "Pay in Blood",

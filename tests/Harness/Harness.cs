@@ -300,7 +300,7 @@ public static partial class Harness
     const string Numbers = """
         StrikeEntelechia 6/9 0 0 0|DefendEntelechia 0 5/8 0 0|BloodPrimer 0 0 2/1 0|Extract 8/11 0 0 0|Candle 4/6 0 0 0|RiverFerriesYou 20/30 0 0 0
         RoseShadow 10/14 0 0 0|ScytheSweep 5/7* 0 0 0|BladeAtThroat 8/9 0 0 0|SweepAway 8/11 0 0 0|PassingGlance 7 0 0 0|CandleSnips 7/9 0 0 1|SmallSip 9/11 0 0 0
-        BloodThread 9/12 0 1 0|HeavyScythe 18/23 0 0 0|DrawBlood 8/10 0 0 0|LittlePomegranate 5/7* 5/7 0 0|LowerTheScythe 0 7/9 0 0|LightCandles 4/6 2/3 0 2/3|CandleShadow 0 6/9 0 1
+        BloodThread 7/10 0 1 0|HeavyScythe 18/23 0 0 0|DrawBlood 8/10 0 0 0|LittlePomegranate 5/7* 5/7 0 0|LowerTheScythe 0 7/9 0 0|LightCandles 4/6 2/3 0 2/3|CandleShadow 0 6/9 0 1
         TidyUp 0 0 0 0|LayToRest 0 7/10 0 0|BloodVeil 0 12/16 2 0|EveryDropSpeaks 0 0 3 0|Curtsy 0 8/11 0 0|FalseEars 0 7/8 0 0
         CrossedScythes 15/20 0 0 0|RiverOfBlood 5* 0 0 0|FallingScythe 21/27 0 0 0|BorrowedFlame 7 0 0 0|LastLetter 10 0 0 0|UninvitedGuest 11/15 0 0 0|NotADropSpilled 13/18 0 0 0
         BloodPursuit 8/9 0 0 0|GentleInterrogation 7/11 0 0 0|Wither 8/12 0 0 0|SixLeggedTrample 10/13* 5/6* 0 0|WhetWithBlood 0 0 3 0|BoxOfCandles 0 0 0 7/9|TendTheFlame 0 7 0 0
@@ -397,6 +397,7 @@ public static partial class Harness
         Eq(Cost(), 3, "falling 3"); await Bleed(3); Eq(Cost(), 3, "falling needs 4"); await Bleed(1); Eq(Cost(), 2, "falling 2"); await Bleed(4); Eq(Cost(), 1, "falling 1"); await Bleed(30); Eq(Cost(), 0, "falling floor");
         // 血镰回旋只管多段
         await Reset(); await Power<WhirlingScythesPower>(); Eq(await Play<StrikeEntelechia>(), 6, "whirl ignores later singles"); Eq(await Play<CrossedScythes>(), 20, "whirl adds hit"); await Calm(); await NextTurn(); Eq(await Play<StrikeEntelechia>(), 12, "whirl doubles the first attack"); Eq(await Play<StrikeEntelechia>(), 6, "whirl only the first");
+        await Reset(9); await Play<WhirlingScythes>(); await Play<WhirlingScythes>(true); Eq(await Play<CrossedScythes>(), 25, "two whirls add 2 hits"); await Calm(); await NextTurn(); Eq(await Play<StrikeEntelechia>(), 18, "two whirls triple the first attack"); Eq(await Play<StrikeEntelechia>(), 6, "two whirls leave later singles");
         // 引血成刃与越舞越深
         await Reset(); await Play<WhetWithBlood>(); Eq(await Play<CrossedScythes>(), 21, "whet per hit"); await NextTurn(); Eq(await Play<CrossedScythes>(), 15, "whet ends");
         await Reset(9); await Play<DeeperTheDance>(); await Play<CrossedScythes>(); Eq(Me.Creature.GetPowerAmount<StrengthPower>(), 0, "dance 3 hits"); await Play<CrossedScythes>(); Eq(Me.Creature.GetPowerAmount<StrengthPower>(), 1, "dance 6 hits");
@@ -446,7 +447,7 @@ public static partial class Harness
         await Reset(); await Add<DefendEntelechia>(); Eq(await Play<SweepAway>(), 8, "sweep away a skill"); Eq(Me.Creature.Block, 5, "skill gives block"); await Reset(); await Add<Candle>(); Eq(await Play<SweepAway>(), 8 + 5 + 4, "sweep away a candle");
         await NextTurn(); await Reset(); await Play<LayToRest>(); Eq(Me.Creature.Block, 7, "lay nothing"); await NextTurn(); await Reset(); await Play<Candle>(); await Play<Candle>(); await Fill(1, PileType.Discard); await Choosing(_ => true, () => Play<LayToRest>()); Eq(Me.Creature.Block, 7 + 6, "lay counts this turn");
         // 善后、清扫
-        await Reset(); var junk = await Add<StrikeEntelechia>(); await Fill(3, PileType.Draw); await Choosing(c => c == junk, () => Play<TidyUp>()); Check(junk.Pile?.Type == PileType.Exhaust, "tidy exhausts"); Eq(Hand, 1, "tidy draws"); Eq(Me.Creature.Block, 3, "tidy block"); await Reset(); await Fill(3, PileType.Draw); await Play<TidyUp>(true); await Reset(); await Add<StrikeEntelechia>(); await Fill(3, PileType.Draw); await Play<TidyUp>(true); Eq(Hand, 2, "tidy+ draws 2"); await Reset(); await Fill(3, PileType.Draw); await Play<TidyUp>(true); Eq(Hand, 0, "tidy needs fuel"); Eq(Me.Creature.Block, 0, "tidy needs fuel for block");
+        await Reset(); var junk = await Add<StrikeEntelechia>(); await Fill(3, PileType.Draw); await Choosing(c => c == junk, () => Play<TidyUp>()); Check(junk.Pile?.Type == PileType.Exhaust, "tidy exhausts"); Eq(Hand, 1, "tidy draws"); Eq(Me.Creature.Block, 3, "tidy block"); await Reset(); await Fill(3, PileType.Draw); await Play<TidyUp>(true); await Reset(); await Add<StrikeEntelechia>(); await Fill(3, PileType.Draw); await Play<TidyUp>(true); Eq(Hand, 1, "tidy+ still draws 1"); Eq(Me.Creature.Block, 5, "tidy+ block"); await Reset(); await Fill(3, PileType.Draw); await Play<TidyUp>(true); Eq(Hand, 0, "tidy needs fuel"); Eq(Me.Creature.Block, 0, "tidy needs fuel for block");
         // 重逢：不能取回重逢；归来触发玫瑰
         await Reset(); await Add<Reunion>(PileType.Exhaust); var back = await Add<LastLetter>(PileType.Exhaust); await Power<WhereRosesBloomPower>(5); var gone = await Add<StrikeEntelechia>(); Eq(await Dmg(() => CardCmd.Exhaust(Ctx, gone)), 5 * Foes.Count, "roses bloom on exhaust"); await CreatureCmd.LoseBlock(Ctx, Me.Creature, 9999, null);
         Picker pick = null!; Eq(await Dmg(async () => pick = await Choosing(c => c is LastLetter, async () => await Play(await Add<Reunion>()))), 10 * Foes.Count, "roses bloom damage"); Eq(Me.Creature.Block, 10, "roses bloom block");
@@ -465,10 +466,11 @@ public static partial class Harness
         await Reset(3); await Fill(4, PileType.Hand); await Fill(9, PileType.Draw); await Choosing(_ => true, () => Play<CountEachOne>()); Eq(Hand, 2, "count each one"); Eq(Pile(PileType.Exhaust).Count, 2, "count exhausts two, not itself"); Eq(Energy, 5, "count energy"); await Choosing(_ => true, () => Play<CountEachOne>(true)); Eq(Hand, 0, "count+ takes what is left"); Eq(Energy, 7, "count+ pays per card"); await Choosing(_ => true, () => Play<CountEachOne>(true)); Eq(Energy, 7, "count with an empty hand gives nothing");
         // 妥善安置
         await Reset(); await Fill(2, PileType.Discard); await Choosing(_ => true, () => Play<LayToRest>()); Eq(Pile(PileType.Exhaust).Count, 1, "lay to rest"); await Reset(); await Fill(2, PileType.Discard); await Choosing(_ => true, () => Play<LayToRest>(), 0); Eq(Pile(PileType.Exhaust).Count, 0, "lay to rest optional");
-        // 如约归来：两张，本回合免费
-        await Reset(2); await Add<AsPromised>(PileType.Exhaust); await Add<PassingGlance>(PileType.Exhaust, true); var a = await Add<HeavyScythe>(PileType.Exhaust); var b = await Add<EveryDropSpeaks>(PileType.Exhaust); for (var i = 0; i < 3; i++) await Add<Candle>(PileType.Exhaust);
-        await Play<AsPromised>(); Eq(Hand, 4, "as promised returns every 0 cost card"); Eq(Candles, 3, "as promised relights candles"); Check(b.Pile?.Type == PileType.Hand && a.Pile?.Type == PileType.Exhaust, "as promised only 0 cost"); Eq(Energy, 1, "as promised cost"); Eq(Pile(PileType.Exhaust).Count(c => c is AsPromised), 2, "as promised cannot chain");
-        await Reset(2); await Fill(7, PileType.Hand); await Add<Candle>(PileType.Exhaust); await Add<Candle>(PileType.Exhaust); await Add<Candle>(PileType.Exhaust); b = await Add<EveryDropSpeaks>(PileType.Exhaust); await Play<AsPromised>(); Eq(Hand, 10, "as promised fills hand"); Check(b.Pile?.Type == PileType.Hand, "as promised takes cards before candles"); Eq(Pile(PileType.Discard).Count, 0, "as promised leaves the rest"); Eq(Pile(PileType.Exhaust).Count(c => c is Candle), 1, "one candle stays");
+        // 如约归来：消耗牌堆里的心烛全部打出，打完还在消耗牌堆；手里的不动
+        await Reset(3); for (var i = 0; i < 4; i++) await Add<Candle>(PileType.Exhaust); await Add<Candle>(); await Add<StrikeEntelechia>(PileType.Exhaust); await Bleed(9);
+        Eq(await Play<AsPromised>(), 16, "as promised plays 4 candles"); Eq(Trace, 5, "as promised siphons per candle"); Eq(Energy, 1, "as promised costs 2"); Eq(Candles, 1, "candle in hand stays"); Eq(Pile(PileType.Exhaust).Count(c => c is Candle), 4, "candles return to exhaust"); Eq(Me.Creature.Block, 0, "played candles do not burn"); Eq(Pile(PileType.Discard).Count(c => c is AsPromised), 1, "as promised is reusable");
+        await Reset(4); await Add<Candle>(PileType.Exhaust); await Add<Candle>(PileType.Exhaust); Eq(await Play<AsPromised>(true), 12, "as promised+ upgrades first"); Eq(await Play<AsPromised>(), 12, "candles stay upgraded"); await Reset(3); Eq(await Play<AsPromised>(), 0, "as promised with no candles");
+        await Reset(3); await Power<WhereRosesBloomPower>(2); await Add<Candle>(PileType.Exhaust); await Add<Candle>(PileType.Exhaust); Eq(await Play<AsPromised>(), 8 + 2 * 2 * Foes.Count, "candles bloom roses again");
         // 依次道别：三张免费打出，回到弃牌堆或再次消耗
         await Reset(3); await Fill(3, PileType.Draw); var h1 = await Add<HeavyScythe>(PileType.Exhaust); var h2 = await Add<PassingGlance>(PileType.Exhaust); var h3 = await Add<ScytheSweep>(PileType.Exhaust); await Add<FarewellInTurn>(PileType.Exhaust); await Add<DefendEntelechia>(PileType.Exhaust);
         Eq(await Dmg(async () => pick = await Choosing(_ => true, async () => await Play(await Add<FarewellInTurn>()))), 18 + 7 + 10 * Foes.Count, "farewell in turn"); Eq(pick.Options.Count, 3, "farewell options"); Check(h1.Pile?.Type == PileType.Discard && h2.Pile?.Type == PileType.Discard && h3.Pile?.Type == PileType.Discard, "farewell piles");
@@ -624,10 +626,31 @@ public static partial class Harness
         await Reset(); await Play<HeavyScythe>(); await Task.Delay(1500);
         node.SetAnimationTrigger("Dead"); await Task.Delay(1500); Check(sprite.Animation == "Die" && !sprite.IsPlaying(), "death pose holds"); Shot("m_Die");
         node.SetAnimationTrigger("Idle"); await Task.Delay(200);
-        foreach (var type in new[] { MegaCrit.Sts2.Core.Rooms.RoomType.RestSite, MegaCrit.Sts2.Core.Rooms.RoomType.Shop })
+        // 游戏设置里的每一档帧数：每帧都重画，动作快慢不变
         {
-            _ = RunManager.Instance.EnterRoomDebug(type); await Task.Delay(5000); Shot("m_" + type);
+            var (max, vsync) = (Engine.MaxFps, DisplayServer.WindowGetVsyncMode()); DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled); var tree = sprite.GetTree();
+            foreach (var fps in new[] { 24, 30, 59, 60, 75, 90, 120, 144, 165, 240, 360, 500, 0 })
+            {
+                Engine.MaxFps = fps; await Task.Delay(200); int draws = 0, frames = 0; double played = 0; var n = sprite.SpriteFrames.GetFrameCount("Idle"); double At() => sprite.Frame + sprite.FrameProgress; var last = At();
+                void D() => draws++; void F() { frames++; var now = At(); played += (now - last + n) % n; last = now; }
+                sprite.Draw += D; tree.ProcessFrame += F; var sw = System.Diagnostics.Stopwatch.StartNew(); await Task.Delay(1200); var sec = sw.Elapsed.TotalSeconds; sprite.Draw -= D; tree.ProcessFrame -= F;
+                Log($"rules fps limit {fps}: game {frames / sec:F0}/s, model {draws / sec:F0}/s, speed {played / 30 / sec:F2}"); Check(draws >= frames * .95, $"redraws every frame at {fps}"); Check(Math.Abs(played / 30 / sec - 1) < .06, $"same speed at {fps}: {played / 30 / sec:F2}");
+            }
+            Engine.MaxFps = max; DisplayServer.WindowSetVsyncMode(vsync);
         }
+        var run = RunManager.Instance.DebugOnlyGetState()!; AnimatedSprite2D? Doll(string name) => ((SceneTree)Engine.GetMainLoop()).Root.FindChildren("*", "AnimatedSprite2D", true, false).OfType<AnimatedSprite2D>().LastOrDefault(s => s.Animation == name && s.IsVisibleInTree());
+        for (var act = 0; act < 3; act++)
+        {
+            run.CurrentActIndex = act; _ = RunManager.Instance.EnterRoomDebug(MegaCrit.Sts2.Core.Rooms.RoomType.RestSite); await Task.Delay(3000); Shot("m_Rest" + act); Check(Doll("Sit")?.IsPlaying() == true, "sits at the campfire, act " + act);
+        }
+        {
+            // 联机的四个位置
+            var room = MegaCrit.Sts2.Core.Nodes.Rooms.NRestSiteRoom.Instance!;
+            for (var k = 1; k < 4; k++) { var c = MegaCrit.Sts2.Core.Nodes.RestSite.NRestSiteCharacter.Create(Me, k); room.GetNode("BgContainer/Character_" + (k + 1)).AddChild(c); c.Position = Vector2.Zero; if (k % 2 == 1) c.FlipX(); }
+            await Task.Delay(800); Shot("m_Rest_coop");
+        }
+        run.CurrentActIndex = 0; _ = RunManager.Instance.EnterRoomDebug(MegaCrit.Sts2.Core.Rooms.RoomType.Shop); await Task.Delay(3000); Shot("m_Shop"); var shop = Doll("Browse"); Check(shop?.IsPlaying() == true, "browses the shop");
+        if (shop != null) { shop.Frame = (int)(9.6 * 30); await Task.Delay(100); Shot("m_Shop_bat"); shop.Frame = (int)((19.67 + 5) * 30); await Task.Delay(100); Shot("m_Shop_clothes"); shop.Frame = shop.SpriteFrames.GetFrameCount("Browse") - 5; await Task.Delay(600); Check(shop.Animation == "Browse" && shop.Frame < 60 && shop.IsPlaying(), "shop loop wraps"); }
     }
 
     // ── 真的打赢一场：引渡斩杀回血 + 空银链收痕 ──

@@ -227,7 +227,8 @@ class Skeleton
     const float Deg = MathF.PI / 180;
     static void Solve(Ik k)
     {
-        if (k.Mix == 0) return; float tx = k.Target.WX, ty = k.Target.WY;
+        // 约束关掉时，第二根骨头不在更新表里，要在这里补算，否则会缩到原点（坐姿的小腿）
+        if (k.Mix == 0) { if (k.Bones.Length > 1) k.Bones[1].Update(); return; } float tx = k.Target.WX, ty = k.Target.WY;
         if (k.Bones.Length == 1) One(k.Bones[0], tx, ty, k.Comp, k.Str, k.Uniform, k.Mix); else Two(k.Bones[0], k.Bones[1], tx, ty, k.Bend, k.Str, k.Soft, k.Mix);
     }
     static void One(Bone b, float tx, float ty, bool comp, bool str, bool uni, float alpha)

@@ -167,18 +167,26 @@ public sealed class CountEachOne : EntCard
     }
 }
 
-/// <summary>如约归来</summary>
+/// <summary>如约归来：熄灭的心烛全部回来，再烧一次。</summary>
 public sealed class AsPromised : EntCard
 {
-    public AsPromised() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { WithKeywords(CardKeyword.Exhaust); WithTip(typeof(Candle)); WithCostUpgradeBy(-1); }
-    protected override bool ShouldGlowGoldInternal => PileType.Exhaust.GetPile(Owner).Cards.Any(Free);
-    private static bool Free(CardModel c) => Battle.CanRecall(c) && c.Type is (CardType.Attack or CardType.Skill or CardType.Power) && !c.EnergyCost.CostsX && c.EnergyCost.GetWithModifiers(CostModifiers.All) == 0;
+    public AsPromised() : base(2, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
+    {
+        WithCalculatedVar("Spent", 0, (c, _) => Spent(c.Owner).Count);
+        WithTip(new TooltipSource(c => HoverTipFactory.FromCard<Candle>(c.IsUpgraded)));
+    }
+    private static List<CardModel> Spent(Player player) => PileType.Exhaust.GetPile(player).Cards.Where(c => c is Candle).ToList();
+    protected override bool ShouldGlowGoldInternal => Spent(Owner).Count > 0;
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await Cast();
-        // 手牌放不下时先拿心烛以外的牌；多出来的留在消耗牌堆，不塞进弃牌堆
-        var back = PileType.Exhaust.GetPile(Owner).Cards.Where(Free).OrderBy(c => c is Candle).Take(Battle.HandSpace(Owner)).ToList();
-        if (back.Count > 0) await CardPileCmd.Add(back, PileType.Hand);
+        var first = true;
+        foreach (var candle in Spent(Owner))
+        {
+            if (IsUpgraded) CardCmd.Upgrade(candle, MegaCrit.Sts2.Core.Nodes.CommonUi.CardPreviewStyle.None);
+            await CardCmd.AutoPlay(ctx, candle, play.Target, AutoPlayType.Default, skipXCapture: false, skipCardPileVisuals: !first);
+            first = false;
+        }
     }
 }
 

@@ -4,5 +4,5 @@
   "ENTELECHIA-HANDFUL_OF_FLAMES.title": "Handful of Flames",
   "ENTELECHIA-HANDFUL_OF_FLAMES.description": "Add [blue]{Candles}[/blue] [gold]Heart Candles[/gold] into your [gold]Hand[/gold].",
   "ENTELECHIA-UNSENT_LETTER.title": "Unsent Letter",
-  "ENTELECHIA-UNSENT_LETTER.description": "Put a card from your [gold]Exhaust Pile[/gold] into your [gold]Hand[/gold]. It is free to play this turn.\n(Cannot choose [gold]Reunion[/gold] or [gold]As Promised[/gold].)"
+  "ENTELECHIA-UNSENT_LETTER.description": "Put a card from your [gold]Exhaust Pile[/gold] into your [gold]Hand[/gold]. It is free to play this turn.\n(Cannot choose cards that return cards.)"
 }

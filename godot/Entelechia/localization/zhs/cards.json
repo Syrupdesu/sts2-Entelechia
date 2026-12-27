@@ -146,7 +146,7 @@
   "ENTELECHIA-COUNT_EACH_ONE.title": "一一清点",
   "ENTELECHIA-COUNT_EACH_ONE.description": "[gold]消耗[/gold]至多{Max:diff()}张手牌。\n每[gold]消耗[/gold]一张，获得{Energy:energyIcons()}。",
   "ENTELECHIA-AS_PROMISED.title": "如约归来",
-  "ENTELECHIA-AS_PROMISED.description": "将你[gold]消耗牌堆[/gold]中的所有0{energyPrefix:energyIcons(1)}牌放入你的[gold]手牌[/gold]。\n（会取回牌的牌除外）",
+  "ENTELECHIA-AS_PROMISED.description": "将你[gold]消耗牌堆[/gold]中的所有[gold]心烛[/gold]{IfUpgraded:show:[gold]升级[/gold]然后|}对一名敌人打出。{InCombat:\n（打出{Spent:diff()}张[gold]心烛[/gold]）|}",
   "ENTELECHIA-REPLENISH.title": "重盈",
   "ENTELECHIA-REPLENISH.description": "收回你的全部[gold]血痕[/gold]。\n如果你的生命值低于一半，回复{Heal:diff()}点生命。",
   "ENTELECHIA-PAY_IN_BLOOD.title": "以血代酬",

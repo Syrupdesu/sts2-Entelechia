@@ -75,7 +75,7 @@ public sealed class LastLetter : EntCard
 public sealed class UninvitedGuest : EntCard
 {
     private int _seen;
-    public UninvitedGuest() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { WithDamage(11, 4); WithVar("Every", 3); WithKeywords(CardKeyword.Exhaust); }
+    public UninvitedGuest() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { WithDamage(11, 4); WithVar("Every", 3); WithKeywords(CardKeyword.Exhaust); }
     protected override Task OnPlay(PlayerChoiceContext ctx, CardPlay play) => Hit(ctx, play);
     public override async Task AfterCardExhausted(PlayerChoiceContext ctx, CardModel card, bool causedByEthereal)
     {

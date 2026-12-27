@@ -86,7 +86,7 @@ LongWait|久候|The Long Wait|造成!Damage!点伤害。\n这张牌在[[手牌]]
 PartingOfSoulAndFlesh|灵与欲的惜别|Parting of Soul and Flesh|[[消耗]]你[[手牌]]中的所有[[心烛]]。\n每[[消耗]]一张，敌人失去!Loss!点生命。|[[Exhaust]] all [[Heart Candles]] in your [[Hand]].\nEnemy loses !Loss! HP for each.
 CandlelitDinner|烛光晚宴|Candlelit Dinner|随机对敌人打出{IfUpgraded:show:3X+2|3X}张[[心烛]]。|Play {IfUpgraded:show:3X+2|3X} [[Heart Candles]] on random enemies.
 CountEachOne|一一清点|Count Each One|[[消耗]]至多!Max!张手牌。\n每[[消耗]]一张，获得<E>。|[[Exhaust]] up to !Max! cards from your [[Hand]].\nGain <E> for each.
-AsPromised|如约归来|As Promised|将你[[消耗牌堆]]中的所有0{energyPrefix:energyIcons(1)}牌放入你的[[手牌]]。\n（会取回牌的牌除外）|Put ALL 0{energyPrefix:energyIcons(1)} cards from your [[Exhaust Pile]] into your [[Hand]].\n(Except cards that return cards.)
+AsPromised|如约归来|As Promised|将你[[消耗牌堆]]中的所有[[心烛]]{IfUpgraded:show:[[升级]]然后|}对一名敌人打出。{InCombat:\n（打出{Spent:diff()}张[[心烛]]）|}|{IfUpgraded:show:[[Upgrade]] and play|Play} every [[Heart Candle]] in your [[Exhaust Pile]] on the enemy.{InCombat:\n(Plays {Spent:diff()} [[{Spent:plural:Heart Candle|Heart Candles}]])|}
 Replenish|重盈|Replenish|收回你的全部[[血痕]]。\n如果你的生命值低于一半，回复!Heal!点生命。|Recover all of your [[Blood Trace]].\nIf you are below half HP, heal !Heal! HP.
 PayInBlood|以血代酬|Pay in Blood|本回合你的牌不再消耗能量，改为每1点耗能[[流血]]!Bleed!。\n（X费牌除外）|This turn, your cards cost no Energy. Instead, [[Bleed]] !Bleed! for each Energy they would cost.\n(Except X-cost cards.)
 LayDownTheScythe|放下镰刀|Lay Down the Scythe|获得!Block!点[[格挡]]。\n你在本回合不能再打出攻击牌。|Gain !Block! [[Block]].\nYou cannot play Attacks this turn.
@@ -189,7 +189,7 @@ for cls, zt, et, zd, ed, zf, ef in [
 for cls, zt, et, zd, ed in [
     ('CrystalBottle', '血晶瓶', 'Crystal Bottle', f'收回你的全部[[血痕]]，获得{B("Block")}点[[格挡]]。', f'Recover all of your [[Blood Trace]] and gain {B("Block")} [[Block]].'),
     ('HandfulOfFlames', '一捧烛火', 'Handful of Flames', f'将{B("Candles")}张[[心烛]]加入你的[[手牌]]。', f'Add {B("Candles")} [[Heart Candles]] into your [[Hand]].'),
-    ('UnsentLetter', '未寄出的信', 'Unsent Letter', '将[[消耗牌堆]]中的1张牌放入你的[[手牌]]，它在本回合可以免费打出。\n（不能选择[[重逢]]或[[如约归来]]）', 'Put a card from your [[Exhaust Pile]] into your [[Hand]]. It is free to play this turn.\n(Cannot choose [[Reunion]] or [[As Promised]].)'),
+    ('UnsentLetter', '未寄出的信', 'Unsent Letter', '将[[消耗牌堆]]中的1张牌放入你的[[手牌]]，它在本回合可以免费打出。\n（不能选择会取回牌的牌）', 'Put a card from your [[Exhaust Pile]] into your [[Hand]]. It is free to play this turn.\n(Cannot choose cards that return cards.)'),
 ]:
     k = 'ENTELECHIA-' + slug(cls)
     put('potions', k + '.title', zt, et); put('potions', k + '.description', zd, ed)
