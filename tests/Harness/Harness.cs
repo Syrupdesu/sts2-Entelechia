@@ -66,6 +66,7 @@ public static partial class Harness
         {
             await t;
             if (_started) return; _started = true;
+            Settings.Effects = !CommandLineHelper.HasArg("en-nofx"); Settings.EffectVolume = 80;
             Settings.Figure = Mode == "chibi" ? FigureStyle.Chibi : FigureStyle.Arknights; // 上一次测试可能改过存盘的设置
             if (Mode == "settings") { try { await SettingsPages(); } catch (Exception e) { Check(false, "exception " + e); } Finish(); return; }
             if (Mode == "dump") { DumpCards(); Finish(); return; }
@@ -108,7 +109,7 @@ public static partial class Harness
         static bool Prefix(CombatRoomHandler __instance, Rng random, CancellationToken ct, ref Task __result)
         {
             if (_ran) return true; _ran = true;
-            Func<Task>? body = Mode switch { "scenario" => Rules, "cover" => Cover, "ending" => Ending, "look" => Look, "model" or "chibi" => ModelShots, "over" => Over, "victory" => Victory, "arena" => Arena, _ => null };
+            Func<Task>? body = Mode switch { "scenario" => Rules, "cover" => Cover, "ending" => Ending, "look" => Look, "model" or "chibi" => ModelShots, "effects" => EffectSwitch, "over" => Over, "victory" => Victory, "arena" => Arena, _ => null };
             __result = body != null ? Guard(body) : Seeded(__instance, random, ct);
             return false;
         }
@@ -620,9 +621,20 @@ public static partial class Harness
         Check(config != null, "BaseLib has the setting"); var file = Path.Combine(OS.GetUserDataDir(), "mod_configs", "Entelechia.cfg");
         foreach (var style in new[] { FigureStyle.Chibi, FigureStyle.Arknights }) { Settings.Figure = style; config!.Save(); Check(File.ReadAllText(file).Contains(style.ToString()), "saves " + style); }
         await File.WriteAllTextAsync(file, "{\"Figure\":\"Chibi\"}"); config!.Load(); Check(Settings.Figure == FigureStyle.Chibi && EntelechiaFigure.IsChibi, "loads from disk"); await File.WriteAllTextAsync(file, "{\"Figure\":\"nonsense\"}"); config.Load(); Log("rules bad value falls back to " + Settings.Figure);
-        Settings.Figure = FigureStyle.Arknights; config.Save();
+        await File.WriteAllTextAsync(file, "{\"Effects\":\"False\",\"EffectVolume\":\"35\"}"); config.Load(); Check(!Settings.Effects && Settings.EffectVolume == 35, "effect settings load from disk");
+        Settings.Effects = true; Settings.EffectVolume = 80; Settings.Figure = FigureStyle.Arknights; config.Save(); Check(File.ReadAllText(file) is var saved && saved.Contains("\"Effects\": \"True\"") && saved.Contains("\"EffectVolume\": \"80\""), "effect settings are saved");
         AccessTools.Property(AccessTools.TypeByName("BaseLib.Config.BaseLibConfig"), "LastModConfigModId").SetValue(null, "Entelechia");
-        stack.PushSubmenuType<BaseLib.Config.UI.NModConfigSubmenu>(); await Task.Delay(2000); Shot("settings_baselib"); stack.Pop(); await Task.Delay(800);
+        stack.PushSubmenuType<BaseLib.Config.UI.NModConfigSubmenu>(); await Task.Delay(2000); Shot("settings_baselib");
+        {
+            // 点一下 BaseLib 页面上的动效开关：值要变，音量那行跟着藏起来
+            var rows = ((SceneTree)Engine.GetMainLoop()).Root.FindChildren("*", "", true, false).OfType<Control>().Where(c => c.IsVisibleInTree()).ToList(); var tick = rows.OfType<BaseLib.Config.UI.NConfigTickbox>().ToList(); var slide = rows.OfType<BaseLib.Config.UI.NConfigSlider>().ToList();
+            Check(tick.Count == 1 && slide.Count == 1, $"BaseLib shows the switch and the volume: {tick.Count}, {slide.Count}");
+            if (tick.Count == 1 && slide.Count == 1) foreach (var on in new[] { false, true })
+            {
+                AccessTools.Method(typeof(BaseLib.Config.UI.NConfigTickbox), "OnRelease").Invoke(tick[0], []); await Task.Delay(400); Check(Settings.Effects == on, "BaseLib tickbox sets effects to " + on); Check(slide[0].IsVisibleInTree() == on, "volume row visible: " + on); if (!on) Shot("settings_baselib_off");
+            }
+        }
+        stack.Pop(); await Task.Delay(800);
 
         var type = AccessTools.TypeByName("STS2RitsuLib.Settings.RitsuModSettingsSubmenu"); if (type == null) { Check(false, "RitsuLib is not loaded"); return; }
         var page = (Node)AccessTools.Method(stack.GetType(), "PushSubmenuType", [typeof(Type)])!.Invoke(stack, [type])!; await Task.Delay(1500);
@@ -635,7 +647,50 @@ public static partial class Harness
             var button = (Node)AccessTools.Field(c.GetType(), "_nextButton").GetValue(c)!; button.EmitSignal(BaseButton.SignalName.Pressed); await Task.Delay(600);
             Check(Settings.Figure == want, "RitsuLib button switches to " + want); if (want == FigureStyle.Chibi) { Shot("settings_ritsulib"); await Task.Delay(1500); Check(File.ReadAllText(file).Contains("Chibi"), "RitsuLib saves to the same file"); }
         }
-        Check(next.Count == 1, "RitsuLib shows one choice");
+        Check(next.Count == (Settings.HasArknights ? 1 : 0), "RitsuLib shows the figure only when there is a choice: " + next.Count);
+        var kinds = page.FindChildren("*", "", true, false).OfType<Control>().Where(c => c.IsVisibleInTree() && c.GetType().Name.StartsWith("ModSettings")).Select(c => c.GetType().Name).Distinct(); Log("rules RitsuLib controls " + string.Join(",", kinds));
+        var toggles = page.FindChildren("*", "", true, false).OfType<Control>().Where(c => c.IsVisibleInTree() && c.GetType().Name.StartsWith("ModSettingsToggle")).ToList(); Check(toggles.Count == 1, "RitsuLib shows one switch: " + toggles.Count);
+        if (toggles.FirstOrDefault() is BaseButton press) foreach (var on in new[] { false, true }) { press.EmitSignal(BaseButton.SignalName.Pressed); await Task.Delay(600); Check(Settings.Effects == on, "RitsuLib switch sets effects to " + on); if (!on) Shot("settings_ritsulib_off"); }
+    }
+
+    // ── 动效开关：开着时用自己的，关掉时回到游戏自带的；战斗中途反复开关，不残留、不重影 ──
+    static readonly List<string> Native = [];
+    [HarmonyPatch(typeof(VfxCmd), nameof(VfxCmd.PlayOnCreatureCenter))]
+    static class NativeVfx { static void Postfix(string path, bool __runOriginal) { if (__runOriginal) Native.Add(path[(path.LastIndexOf('/') + 1)..]); } }
+
+    static async Task EffectSwitch()
+    {
+        Engine.TimeScale = 1; var room = MegaCrit.Sts2.Core.Nodes.Rooms.NCombatRoom.Instance!; var most = 0; void Watch() => most = Math.Max(most, EntelechiaFX.Stage.Playing); ((SceneTree)Engine.GetMainLoop()).ProcessFrame += Watch;
+        int Nodes() => room.CombatVfxContainer.GetChildCount() + room.BackCombatVfxContainer.GetChildCount();
+        async Task<(string[] Seen, int Most)> See(Func<Task> act) { await Task.Delay(1500); Native.Clear(); most = 0; await act(); await Task.Delay(300); return ([.. Native], most); }
+        // 每个补丁类都真的挂上了，玩法和动效各归各的
+        var hooked = Harmony.GetAllPatchedMethods().Select(Harmony.GetPatchInfo).SelectMany(p => p.Prefixes.Concat(p.Postfixes).Concat(p.Transpilers).Concat(p.Finalizers)).ToLookup(p => p.owner, p => p.PatchMethod.DeclaringType);
+        foreach (var (fx, owner) in new[] { (false, "entelechia"), (true, "entelechia.fx") }) { var all = Entelechia.Main.Patches(fx).ToList(); var missing = all.Except(hooked[owner]).ToList(); Log($"rules patches {owner}: {all.Count}"); Check(all.Count > 5 && missing.Count == 0, $"{owner} not hooked: {string.Join(",", missing)}"); }
+        foreach (var on in new[] { true, false, true })
+        {
+            Settings.Effects = on; var tag = on ? "effects on: " : "effects off: ";
+            async Task Expect(string what, string native, Func<Task> act)
+            {
+                var (seen, n) = await See(act); Log($"rules {tag}{what}: native [{string.Join(",", seen)}], ours {n}");
+                Check(seen.Contains(native) == !on, $"{tag}{what} native {native}"); Check(on ? n > 0 : n == 0, $"{tag}{what} ours {n}");
+            }
+            await Reset(); await Expect("strike", "vfx_attack_slash", async () => await Play<StrikeEntelechia>());
+            await Reset(); await Expect("bleed", "vfx_bloody_impact", () => Bleed(4));
+            await Reset(); var candle = (Candle)await Add<Candle>(); await Expect("burn", "vfx_attack_blunt", () => candle.Burn(Ctx));
+            await Reset(); var form = await Power<SixLeggedFormPower>(5); await Expect("six legs", "vfx_attack_slash", () => form.AfterPlayerTurnStart(Ctx, Me));
+            await Reset(); var sever = await Add<SeverTies>(); await Expect("sever ties", "vfx_bloody_impact", () => CardCmd.Exhaust(Ctx, sever));
+        }
+        // 身上挂满常驻动效时反复开关
+        await Reset(); Settings.Effects = true; await Bleed(12); await Candle.Give(Me, 4); await Power<SixLeggedFormPower>(5); await Power<SheIsTheRiverPower>(3); await Task.Delay(2500);
+        var (live, nodes) = (EntelechiaFX.Stage.Playing, Nodes()); Shot("fx_on"); Check(live >= 2, "aura is up");
+        for (var i = 0; i < 6; i++)
+        {
+            Settings.Effects = false; await Task.Delay(i % 2 == 0 ? 60 : 500); Check(EntelechiaFX.Stage.Playing == 0, "nothing playing after switching off"); if (i == 1) { Log($"rules nodes {nodes} -> {Nodes()}"); Check(Nodes() <= nodes - live, "no leftover nodes"); Shot("fx_off"); }
+            Settings.Effects = true; await Task.Delay(i % 2 == 0 ? 60 : 500);
+        }
+        await Task.Delay(2500); Log($"rules after toggling: live {live} -> {EntelechiaFX.Stage.Playing}, nodes {nodes} -> {Nodes()}"); Check(EntelechiaFX.Stage.Playing == live && Nodes() == nodes, "same effects after toggling"); Shot("fx_again");
+        // 打到一半关掉、再打开，结算照常
+        await Reset(); var hurt = await Dmg(async () => { var c = await Add<CrimsonConvergence>(); var t = Play(c); await Task.Delay(500); Settings.Effects = false; await Task.Delay(300); Settings.Effects = true; await t; }); Check(hurt > 0, "card resolves while toggling"); await Task.Delay(2500); Check(EntelechiaFX.Stage.Playing <= 2, "nothing stuck: " + EntelechiaFX.Stage.Playing);
     }
 
     static async Task ModelShots()

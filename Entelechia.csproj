@@ -3,7 +3,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <AssemblyName>Entelechia</AssemblyName>
     <RootNamespace>Entelechia</RootNamespace>
-    <Version>0.9.3</Version>
+    <Version>0.10.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -17,6 +17,12 @@
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <Compile Include="tools/spinebake/Skeleton.cs" />
+    <InternalsVisibleTo Include="EntelechiaTests" />
+    <InternalsVisibleTo Include="EntelechiaFXShow" />
+    <EmbeddedResource Include="assets/shaders/*.gdshader" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets/sfx/*.wav" LogicalName="%(Filename)%(Extension)" />
+    <!-- 机械足取自方舟，不随源码分发；没有它也能编译，只是六足形态看不到足 -->
+    <EmbeddedResource Include="assets/legs.*" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="assets/chibi/parts.png" LogicalName="chibi.png" />
     <EmbeddedResource Include="assets/chibi/parts.txt" LogicalName="chibi.txt" />
     <EmbeddedResource Include="assets/spine/model.png" LogicalName="model.png" Condition="Exists('assets/spine/build.skel')" />

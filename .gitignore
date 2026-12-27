@@ -10,6 +10,7 @@ local.env
 
 # 从明日方舟解包的素材，以及用它渲染的图。版权归鹰角网络，不分发
 assets/spine/
+assets/legs.*
 assets/select_model.png
 godot/Entelechia/images/model/*.png
 godot/Entelechia/images/character/select_bg.png

@@ -236,7 +236,9 @@ for who, talks in TALK.items():
 
 # ─── 模组设置（BaseLib 和 RitsuLib 都读这几条） ───
 for key, zh, en in [('.mod_title', '隐德来希', 'Entelechia'), ('-FIGURE.title', '角色外观', 'Character Model'), ('-FIGURE.Arknights', '明日方舟小人', 'Arknights'), ('-FIGURE.Chibi', 'Q版小人', 'Chibi'),
-    ('-FIGURE.hover.desc', '战斗、火堆、商店和选角画面里的隐德来希用哪种外观。马上生效，只影响你自己的画面。', 'Which model Entelechia uses in combat, at rest sites, in shops and on the character select screen. Applies immediately and only affects your own screen.')]: put('settings_ui', 'ENTELECHIA' + key, zh, en)
+    ('-FIGURE.hover.desc', '战斗、火堆、商店和选角画面里的隐德来希用哪种外观。马上生效，只影响你自己的画面。', 'Which model Entelechia uses in combat, at rest sites, in shops and on the character select screen. Applies immediately and only affects your own screen.'),
+    ('-EFFECTS.title', '卡牌动效', 'Card Effects'), ('-EFFECTS.hover.desc', '隐德来希的牌和能力自带的画面与音效。关掉后改用游戏自带的特效，战斗中也马上生效。只影响你自己的画面，不影响规则。', 'Custom visuals and sounds for Entelechia\'s cards and powers. When off, the game\'s own effects are used instead. Applies immediately, only affects your own screen and never changes the rules.'),
+    ('-EFFECT_VOLUME.title', '动效音量', 'Card Effect Volume'), ('-EFFECT_VOLUME.hover.desc', '只调动效自己的声音，同时也跟随游戏的音效音量。拉到 0 就是静音。', 'Volume of the custom effect sounds only. It also follows the game\'s SFX volume. Set to 0 to mute them.')]: put('settings_ui', 'ENTELECHIA' + key, zh, en)
 
 if __name__ == '__main__':
     for lang, tables in T.items():
