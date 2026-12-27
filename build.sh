@@ -8,8 +8,8 @@ if [[ -f local.env ]]; then . ./local.env; fi
 : "${GAME_DIR:?把 local.env.example 复制成 local.env 并填好}" "${GODOT:?}"
 [[ " $* " == *" --art "* ]] && python3 tools/art.py
 python3 tools/loc.py
-# 没有方舟素材时，选角图用不带小人的版本
-B=godot/Entelechia/images/character/select_bg.png; [[ -f $B ]] || cp assets/select_bg_plain.png $B
+# 没有方舟素材时，两张选角图都用 Q 版小人
+B=godot/Entelechia/images/character/select_bg.png; [[ -f $B ]] || cp godot/Entelechia/images/character/select_bg_chibi.png $B
 dotnet build -c Release -v q -nologo "-p:GameDir=$GAME_DIR"
 rm -rf dist; mkdir -p dist/Entelechia
 "$GODOT" --headless --path godot --import >/dev/null 2>&1 || true

@@ -3,7 +3,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <AssemblyName>Entelechia</AssemblyName>
     <RootNamespace>Entelechia</RootNamespace>
-    <Version>0.9.2</Version>
+    <Version>0.9.3</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -17,6 +17,8 @@
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <Compile Include="tools/spinebake/Skeleton.cs" />
+    <EmbeddedResource Include="assets/chibi/parts.png" LogicalName="chibi.png" />
+    <EmbeddedResource Include="assets/chibi/parts.txt" LogicalName="chibi.txt" />
     <EmbeddedResource Include="assets/spine/model.png" LogicalName="model.png" Condition="Exists('assets/spine/build.skel')" />
     <EmbeddedResource Include="assets/spine/model.atlas" LogicalName="model.atlas" Condition="Exists('assets/spine/build.skel')" />
     <EmbeddedResource Include="assets/spine/char_4010_etlchi_winter_5.skel" LogicalName="model.skel" Condition="Exists('assets/spine/build.skel')" />

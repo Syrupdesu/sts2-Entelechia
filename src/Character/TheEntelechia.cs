@@ -10,13 +10,13 @@ public sealed class TheEntelechia : PlaceholderCharacterModel
     public static readonly Color Crimson = new("A3122F");
     public static readonly Color Bone = new("F0DDD8");
 
-    // 音效、选角背景等其余场景借用亡灵契约师的资源
+    // 音效等其余资源借用亡灵契约师的资源
     public override string PlaceholderID => "necrobinder";
 
-    public override NCreatureVisuals? CreateCustomVisuals() => Model.Available ? Model.Create() : base.CreateCustomVisuals();
-    public override string CustomRestSiteAnimPath => Model.Available ? "res://Entelechia/scenes/rest.tscn" : base.CustomRestSiteAnimPath;
-    public override string CustomMerchantAnimPath => Model.Available ? "res://Entelechia/scenes/shop.tscn" : base.CustomMerchantAnimPath;
-    public override string CustomCharacterSelectBg => "res://Entelechia/scenes/select_bg.tscn";
+    public override NCreatureVisuals? CreateCustomVisuals() => Model.Create();
+    public override string CustomRestSiteAnimPath => "res://Entelechia/scenes/rest.tscn";
+    public override string CustomMerchantAnimPath => "res://Entelechia/scenes/shop.tscn";
+    public override string CustomCharacterSelectBg => Model.IsChibi ? "res://Entelechia/scenes/select_bg_chibi.tscn" : "res://Entelechia/scenes/select_bg.tscn";
     public override float AttackAnimDelay => 0.2f;
     public override string? CustomIconTexturePath => Main.Image("character/icon");
     public override string? CustomIconOutlineTexturePath => Main.Image("character/icon_outline");

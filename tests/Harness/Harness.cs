@@ -1,3 +1,4 @@
+using Entelechia;
 using System.Reflection;
 using Entelechia.Cards;
 using Entelechia.Character;
@@ -65,6 +66,8 @@ public static partial class Harness
         {
             await t;
             if (_started) return; _started = true;
+            Settings.Figure = Mode == "chibi" ? FigureStyle.Chibi : FigureStyle.Arknights; // 上一次测试可能改过存盘的设置
+            if (Mode == "settings") { try { await SettingsPages(); } catch (Exception e) { Check(false, "exception " + e); } Finish(); return; }
             if (Mode == "dump") { DumpCards(); Finish(); return; }
             if (CommandLineHelper.HasArg("en-instant")) MegaCrit.Sts2.Core.Saves.SaveManager.Instance.PrefsSave.FastMode = MegaCrit.Sts2.Core.Settings.FastModeType.Instant;
             Engine.TimeScale = double.Parse(CommandLineHelper.GetValue("en-speed") ?? "4");
@@ -105,7 +108,7 @@ public static partial class Harness
         static bool Prefix(CombatRoomHandler __instance, Rng random, CancellationToken ct, ref Task __result)
         {
             if (_ran) return true; _ran = true;
-            Func<Task>? body = Mode switch { "scenario" => Rules, "cover" => Cover, "ending" => Ending, "look" => Look, "model" => ModelShots, "over" => Over, "victory" => Victory, "arena" => Arena, _ => null };
+            Func<Task>? body = Mode switch { "scenario" => Rules, "cover" => Cover, "ending" => Ending, "look" => Look, "model" or "chibi" => ModelShots, "over" => Over, "victory" => Victory, "arena" => Arena, _ => null };
             __result = body != null ? Guard(body) : Seeded(__instance, random, ct);
             return false;
         }
@@ -610,9 +613,40 @@ public static partial class Harness
     }
 
     // ── 模型：每个触发都放得出来，放完回到待机；营火、商店各截一张 ──
+    /// 两个库的设置页都要有这一项，改了要马上生效、要存盘。
+    static async Task SettingsPages()
+    {
+        await Task.Delay(1500); var stack = NGame.Instance!.MainMenu!.SubmenuStack; var config = BaseLib.Config.ModConfigRegistry.Get("Entelechia");
+        Check(config != null, "BaseLib has the setting"); var file = Path.Combine(OS.GetUserDataDir(), "mod_configs", "Entelechia.cfg");
+        foreach (var style in new[] { FigureStyle.Chibi, FigureStyle.Arknights }) { Settings.Figure = style; config!.Save(); Check(File.ReadAllText(file).Contains(style.ToString()), "saves " + style); }
+        await File.WriteAllTextAsync(file, "{\"Figure\":\"Chibi\"}"); config!.Load(); Check(Settings.Figure == FigureStyle.Chibi && EntelechiaFigure.IsChibi, "loads from disk"); await File.WriteAllTextAsync(file, "{\"Figure\":\"nonsense\"}"); config.Load(); Log("rules bad value falls back to " + Settings.Figure);
+        Settings.Figure = FigureStyle.Arknights; config.Save();
+        AccessTools.Property(AccessTools.TypeByName("BaseLib.Config.BaseLibConfig"), "LastModConfigModId").SetValue(null, "Entelechia");
+        stack.PushSubmenuType<BaseLib.Config.UI.NModConfigSubmenu>(); await Task.Delay(2000); Shot("settings_baselib"); stack.Pop(); await Task.Delay(800);
+
+        var type = AccessTools.TypeByName("STS2RitsuLib.Settings.RitsuModSettingsSubmenu"); if (type == null) { Check(false, "RitsuLib is not loaded"); return; }
+        var page = (Node)AccessTools.Method(stack.GetType(), "PushSubmenuType", [typeof(Type)])!.Invoke(stack, [type])!; await Task.Delay(1500);
+        AccessTools.Method(type, "SelectMod").Invoke(page, ["Entelechia", "baselib"]); await Task.Delay(2500); Shot("settings_ritsulib");
+        var args = new object?[] { "Entelechia", "baselib", null }; Check((bool)AccessTools.Method(AccessTools.TypeByName("STS2RitsuLib.Settings.ModSettingsRegistry"), "TryGetPage").Invoke(null, args)!, "RitsuLib has the setting");
+        // 按一下它的右箭头，确认真的改到了我们的值
+        var next = page.FindChildren("*", "", true, false).OfType<Control>().Where(c => c.IsVisibleInTree() && c.GetType().Name.StartsWith("ModSettingsChoiceControl")).ToList(); Log("rules RitsuLib choice controls " + next.Count);
+        foreach (var c in next.Take(1)) foreach (var want in new[] { FigureStyle.Chibi, FigureStyle.Arknights })
+        {
+            var button = (Node)AccessTools.Field(c.GetType(), "_nextButton").GetValue(c)!; button.EmitSignal(BaseButton.SignalName.Pressed); await Task.Delay(600);
+            Check(Settings.Figure == want, "RitsuLib button switches to " + want); if (want == FigureStyle.Chibi) { Shot("settings_ritsulib"); await Task.Delay(1500); Check(File.ReadAllText(file).Contains("Chibi"), "RitsuLib saves to the same file"); }
+        }
+        Check(next.Count == 1, "RitsuLib shows one choice");
+    }
+
     static async Task ModelShots()
     {
-        var node = MegaCrit.Sts2.Core.Nodes.Rooms.NCombatRoom.Instance!.GetCreatureNode(Me.Creature)!; var sprite = node.Visuals.GetNode<AnimatedSprite2D>("%Visuals"); Engine.TimeScale = 1;
+        var node = MegaCrit.Sts2.Core.Nodes.Rooms.NCombatRoom.Instance!.GetCreatureNode(Me.Creature)!; var sprite = node.Visuals.GetNode<AnimatedSprite2D>("%Visuals"); Engine.TimeScale = 1; var chibi = Mode == "chibi"; Check(EntelechiaFigure.IsChibi == chibi, "figure style");
+        if (!chibi && EntelechiaFigure.IsChibi == false)
+        {
+            // 战斗中途换外观：马上生效，换回来也一样
+            var before = EntelechiaFigure.Waist(sprite); Settings.Figure = FigureStyle.Chibi; await Task.Delay(300); Shot("m_switched"); var after = EntelechiaFigure.Waist(sprite); Settings.Figure = FigureStyle.Arknights; await Task.Delay(300);
+            Log($"rules waist arknights {before}, chibi {after}"); Check(before is { Y: < -60 and > -200 } && after is { Y: < -60 and > -200 } && before != after, "waist in both styles");
+        }
         Check(sprite.Animation == "Idle" && sprite.IsPlaying(), "idle plays"); Shot("m_idle");
         {
             int draws = 0, frames = 0; void D() => draws++; void F() => frames++;
@@ -650,7 +684,7 @@ public static partial class Harness
             await Task.Delay(800); Shot("m_Rest_coop");
         }
         run.CurrentActIndex = 0; _ = RunManager.Instance.EnterRoomDebug(MegaCrit.Sts2.Core.Rooms.RoomType.Shop); await Task.Delay(3000); Shot("m_Shop"); var shop = Doll("Browse"); Check(shop?.IsPlaying() == true, "browses the shop");
-        if (shop != null) { shop.Frame = (int)(9.6 * 30); await Task.Delay(100); Shot("m_Shop_bat"); shop.Frame = (int)((19.67 + 5) * 30); await Task.Delay(100); Shot("m_Shop_clothes"); shop.Frame = shop.SpriteFrames.GetFrameCount("Browse") - 5; await Task.Delay(600); Check(shop.Animation == "Browse" && shop.Frame < 60 && shop.IsPlaying(), "shop loop wraps"); }
+        if (shop != null) { shop.Frame = (int)(9.6 * 30); await Task.Delay(100); Shot("m_Shop_bat"); shop.Frame = (int)((19.67 + 5.5) * 30); await Task.Delay(100); Shot("m_Shop_clothes"); shop.Frame = shop.SpriteFrames.GetFrameCount("Browse") - 5; await Task.Delay(600); Check(shop.Animation == "Browse" && shop.Frame < 60 && shop.IsPlaying(), "shop loop wraps"); }
     }
 
     // ── 真的打赢一场：引渡斩杀回血 + 空银链收痕 ──

@@ -3,6 +3,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using Spine38;
+if (args[0] == "chibi") { Sheet.Make(args); return; }
 var sk = new Skeleton(File.ReadAllBytes(args[0] + ".skel"));
 if (args.Length < 5) { Console.WriteLine($"叠加混合的槽 {string.Join(",", sk.Slots.Where(x => x.Blend != 0).Select(x => x.Name + x.Blend))}；裁剪附件 {sk.Atts.Values.Count(a => a.Type == 6)}"); foreach (var a in sk.Anims) Console.WriteLine($"{a.Name} {a.Duration:F2}s 事件 {string.Join(",", sk.Events.Where(e => e.Item1 == a.Name).Select(e => e.Item2.ToString("F2")))}"); return; }
 var tex = Png.Read(args[0] + ".png"); var atlas = Region.Load(File.ReadLines(args[0] + ".atlas"));
@@ -102,5 +103,21 @@ static class Png
         var hd = new byte[13]; BinaryPrimitives.WriteInt32BigEndian(hd, w); BinaryPrimitives.WriteInt32BigEndian(hd.AsSpan(4), h); hd[8] = 8; hd[9] = 6; Chunk("IHDR", hd);
         var m = new MemoryStream(); using (var z = new ZLibStream(m, CompressionLevel.Optimal, true)) for (int y = 0; y < h; y++) { z.WriteByte(1); for (int x = 0; x < w * 4; x++) z.WriteByte((byte)(px[y * w * 4 + x] - (x >= 4 ? px[y * w * 4 + x - 4] : 0))); }
         Chunk("IDAT", m.ToArray()); Chunk("IEND", []);
+    }
+}
+
+/// <summary>离线看 Q 版小人的动作：spinebake chibi <parts 目录> <输出.png> <倍率> <每行几格> 动作[:起-止:张数] ...   一格一个时刻，灰底。</summary>
+static class Sheet
+{
+    public static void Make(string[] args)
+    {
+        var tex = Png.Read(args[1] + "/parts.png"); var rig = new Entelechia.Character.Chibi(File.ReadAllText(args[1] + "/parts.txt")); var scale = float.Parse(args[3]); var cols = int.Parse(args[4]);
+        var shots = new List<(string, float)>();
+        foreach (var a in args[5..]) { var q = a.Split(':'); var r = q[1].Split('-').Select(float.Parse).ToArray(); var n = int.Parse(q[2]); for (var i = 0; i < n; i++) shots.Add((q[0], n == 1 ? r[0] : r[0] + (r[1] - r[0]) * i / (n - 1))); }
+        int w = (int)(560 * scale), h = (int)(400 * scale), W = w * Math.Min(cols, shots.Count), H = h * ((shots.Count + cols - 1) / cols); var sheet = new byte[W * H * 4];
+        var all = shots.Select(s => { var m = rig.Draw(s.Item1, s.Item2, s.Item2); var o = new List<Tri>(); for (var i = 0; i < m.Indices.Count; i += 3) { var t = new Tri { C = [1, 1, 1, m.Alpha[m.Indices[i]]] }; for (var j = 0; j < 3; j++) { var k = m.Indices[i + j]; (t.P[j * 2], t.P[j * 2 + 1], t.T[j * 2], t.T[j * 2 + 1]) = (m.Points[k].X * scale, m.Points[k].Y * scale, m.Uvs[k].X, m.Uvs[k].Y); } o.Add(t); } return o; }).ToList();
+        Parallel.For(0, all.Count, i => Render.Draw(all[i], tex, sheet, W, i % cols * w, i / cols * h, w, h, -(int)(250 * scale), -(int)(375 * scale)));
+        for (var i = 0; i < sheet.Length; i += 4) { var a = sheet[i + 3] / 255f; var line = i / 4 % W % w == 0 || i / 4 / W % h == 0; for (var j = 0; j < 3; j++) sheet[i + j] = (byte)(sheet[i + j] * a + (line ? 90 : 112 + j * 8) * (1 - a)); sheet[i + 3] = 255; }
+        Png.Write(args[2], W, H, sheet); Console.WriteLine($"{shots.Count} 格 {W}x{H}");
     }
 }

@@ -67,7 +67,7 @@ sel = Q.G(Q.rays('#b3142f', '#d9304a', 250, 190, 16, .1), -60, 0) + Q.scythe(262
 for n, x in (('select', ''), ('select_locked', '<rect width="380" height="380" fill="#000" opacity=".6"/>')):
     out('character/' + n, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380">{defs()}<g stroke-linecap="round" stroke-linejoin="round">{sel}</g>{x}</svg>', 256)
 
-# 选角大图：花窗、血河、玫瑰，右侧放小人（tools/model.sh 烘焙）
+# 选角大图：花窗、血河、玫瑰，右侧放小人。两种外观各一张，方舟小人由 tools/model.sh 烘焙
 big = os.path.join(HERE, '..', 'assets', 'select_model.png')
 # 游戏把这张图放大约 1.47 倍，1920x1080 的画面只看得到中间一块；下面的 view 就是那一块，里面按屏幕坐标画
 view = 'translate(353 185) scale(.68)'
@@ -77,7 +77,8 @@ body = (Q.G(Q.vgrad('#2a1040', '#e0566a'), 0, 0, 3.84, sy=2.85) + f'<g transform
         + Q.petals((1050, 200), (1130, 420), (1850, 180), (1000, 640), (300, 200), (520, 760), (120, 520)) + '</g>')
 def select(fig):
     return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080">{defs()}<g stroke-linecap="round" stroke-linejoin="round">{body}</g><g transform="{view}">' + fig + f'</g><rect width="1920" height="1080" fill="url(#v)" opacity=".7"/></svg>'
-out('../../../assets/select_bg_plain', select(''), 1920)
+wink = dict(eyes='open', look2='happy', mouth='open', blush=True, turn=.3, hair=.25)
+out('character/select_bg_chibi', select(Q.lady(1545, 520, 1.78, 0, back=Q.scythe(-98, -16, 1.06, -9), H=wink, hr=3, wind=.25, la=((-34, 16), (-66, 36), (-84, 66)), ra=((34, 16), (74, 40), (100, 4)), arms='front', rh='open', rhr=-40, front=Q.bat(138, -34, .5, 4, eyes='happy'))), 2560)
 if os.path.exists(big):
     import base64, struct
     d = open(big, 'rb').read(); mw, mh = (v / 2 for v in struct.unpack('>II', d[16:24]))  # 按两倍大小烘焙
@@ -87,5 +88,6 @@ def run(j):
     name, svg, w = j; path = f'{OUT}/{name}.png'; os.makedirs(os.path.dirname(path), exist_ok=True)
     subprocess.run(['rsvg-convert', '--unlimited', '-w', str(w), '-o', path], input=svg.encode(), check=True)
 if __name__ == '__main__':
+    import parts; parts.main()
     with ThreadPoolExecutor(7) as ex: list(ex.map(run, jobs))
     print(len(jobs), 'images')

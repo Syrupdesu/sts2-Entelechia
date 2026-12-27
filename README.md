@@ -26,9 +26,16 @@ cp local.env.example local.env   # 填上游戏目录和 Godot 的位置
 
 ### 角色模型
 
-源码仓库**不包含**明日方舟的素材，只有 Releases 里的预编译包带有角色模型。自己编译时，战斗、火堆和商店里显示的是原版亡灵契约师的占位模型，其余功能不受影响。
+有两种外观，动作都在游戏里实时计算，适配任意帧数：
 
-战斗小人的渲染代码在 `src/Character/Model.cs`：读取 Spine 3.8 骨骼，在游戏里实时计算并绘制。
+- **Q 版小人**：本项目自己画的，画风和卡面一致。自己编译得到的就是它。
+- **明日方舟小人**：只在 Releases 的预编译包里，源码仓库**不包含**明日方舟的素材。
+
+预编译包默认用明日方舟小人，可以在模组设置的“角色外观”里换成 Q 版，马上生效，只影响自己的画面。BaseLib 和 RitsuLib 的设置页里都有这一项。
+
+> Building from source gives you the original chibi model. The prebuilt package also includes the Arknights model; switch between them under "Character Model" in the mod settings.
+
+Q 版的零件由 `tools/parts.py` 生成，动作在 `src/Character/Chibi.cs`；方舟小人的渲染在 `src/Character/Model.cs`，读取 Spine 3.8 骨骼。
 
 ## 目录
 
@@ -38,17 +45,17 @@ cp local.env.example local.env   # 填上游戏目录和 Godot 的位置
 | `design/` | 卡表和设计文档的来源，`DESIGN.md` 由它生成 |
 | `tools/` | 生成卡面和文案的脚本，以及骨骼工具 |
 | `godot/` | 打包进 mod 的图片、场景和文案 |
-| `tests/` | 在隔离环境里启动真实游戏跑的测试（Linux + Proton）；`model` 和 `over_*` 需要角色模型素材 |
+| `tests/` | 在隔离环境里启动真实游戏跑的测试（Linux + Proton） |
 
 ## 许可与版权
 
 - **代码**：[MIT](LICENSE)。
-- **原创卡面和图标**（`godot/Entelechia/images/`、`assets/`、`docs/`）：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)，禁止商用。其中的角色形象和游戏卡框不在授权范围内。
-- **角色模型**（仅在预编译包中）：模型、贴图与动画取自《明日方舟》，**著作权归上海鹰角网络科技有限公司所有**，不适用以上任何许可，请勿提取、转载或商用。
+- **原创卡面、图标和 Q 版小人**（`godot/Entelechia/images/`、`assets/`、`docs/`）：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)，禁止商用。其中的角色形象和游戏卡框不在授权范围内。
+- **明日方舟小人**（仅在预编译包中）：模型、贴图与动画取自《明日方舟》，**著作权归上海鹰角网络科技有限公司所有**，不适用以上任何许可，请勿提取、转载或商用。
 - 隐德来希及《明日方舟》相关权利归鹰角网络，《杀戮尖塔 2》相关权利归 Mega Crit。
 
 这是非官方、非营利的同人作品，与鹰角网络、Mega Crit 无关，也未获其授权或认可。权利人如有异议，请提交 issue，相关内容会被移除。完整声明见 [NOTICE.txt](NOTICE.txt)。
 
-> Unofficial, non-commercial fan work, not affiliated with or endorsed by Hypergryph or Mega Crit. The character model in the prebuilt package is © Hypergryph and is not covered by this project's licenses.
+> Unofficial, non-commercial fan work, not affiliated with or endorsed by Hypergryph or Mega Crit. The Arknights model in the prebuilt package is © Hypergryph and is not covered by this project's licenses.
 
 代码和卡面在 Claude 协助下完成。

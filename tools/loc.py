@@ -234,6 +234,10 @@ for who, talks in TALK.items():
             put('ancients', f'{who}.talk.{C}{i}-{n}{r}.{kind}', zh, en); n += 1
         if who == 'THE_ARCHITECT': put('ancients', f'{who}.talk.{C}{i}-endattack', 'Both', 'Both')
 
+# ─── 模组设置（BaseLib 和 RitsuLib 都读这几条） ───
+for key, zh, en in [('.mod_title', '隐德来希', 'Entelechia'), ('-FIGURE.title', '角色外观', 'Character Model'), ('-FIGURE.Arknights', '明日方舟小人', 'Arknights'), ('-FIGURE.Chibi', 'Q版小人', 'Chibi'),
+    ('-FIGURE.hover.desc', '战斗、火堆、商店和选角画面里的隐德来希用哪种外观。马上生效，只影响你自己的画面。', 'Which model Entelechia uses in combat, at rest sites, in shops and on the character select screen. Applies immediately and only affects your own screen.')]: put('settings_ui', 'ENTELECHIA' + key, zh, en)
+
 if __name__ == '__main__':
     for lang, tables in T.items():
         os.makedirs(f'{ROOT}/{lang}', exist_ok=True)

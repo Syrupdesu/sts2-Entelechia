@@ -56,21 +56,25 @@ def eye(x, y, kind, k=1, c=RED):
 MOUTH = dict(smile=L('M-11 0 Q0 10 11 0', INK, 4.5), flat=L('M-8 2 H8', INK, 4.5), frown=L('M-11 6 Q0 -5 11 6', INK, 4.5), smirk=L('M-11 4 Q4 8 13 -4', INK, 4.5) + P('M3 5 l3 8 l5 -11 Z', BONE, INK, 2.5),
     open=P('M-15 -3 Q0 -7 15 -3 Q12 22 0 22 Q-12 22 -15 -3 Z', '#7a1428', INK, 4.5) + P('M-8 14 Q0 7 8 14 Q4 20 0 20 Q-4 20 -8 14 Z', RED3) + P('M-11 -3 l3 8 l4 -9 Z', BONE), o=El(0, 5, 6, 8, '#7a1428', INK, 4), tongue=L('M-11 0 Q0 8 11 0', INK, 4.5) + P('M-2 4 Q-2 18 5 17 Q11 15 8 3 Z', RED3, INK, 3.5),
     yell=P('M-20 -6 Q0 -14 20 -6 Q19 32 0 33 Q-19 32 -20 -6 Z', '#7a1428', INK, 5) + P('M-11 24 Q0 12 11 24 Q5 31 0 31 Q-5 31 -11 24 Z', RED3) + P('M-15 -7 l4 11 l6 -13 Z M15 -7 l-4 11 l-6 -13 Z', BONE), wobble=L('M-13 3 q4 -7 7 0 t7 0 t7 0', INK, 4.5), cat=L('M-12 0 q6 9 12 0 q6 9 12 0', INK, 4.5), none='')
+def hair_back(hair=0): return cel(f'M-72 -44 C-104 {10} -96 70 {-88-hair*50} {104-hair*46} C{-60-hair*30} {112-hair*30} -40 100 -30 74 L34 74 C48 104 {66-hair*20} 116 {86-hair*30} {104-hair*46} C104 60 100 4 74 -44 Z', HAIR, HAIR2, 'M-40 -10 H60 V130 H-40 Z')
+def ear(q, t=0): return G(cel('M0 -13 Q30 -40 62 -40 Q46 -4 6 17 Z', SKIN, SKIN2, 'M10 2 Q30 -14 50 -30 Q40 -2 8 12 Z'), q*66 - t*.5, 12, 1, 0, 1, q < 0) + C(q*80 - t*.5, 30, 5, GOLD, INK, 3)
+FACE = cel('M-70 -26 C-76 32 -46 66 0 70 C46 66 76 32 70 -26 C60 -70 -60 -70 -70 -26 Z', SKIN, SKIN2, f'M-80 -80 H80 V-14 C40 4 -40 4 -80 -14 Z')
+def bangs(t=0): return cel(f'M-80 26 C-90 -40 -60 -84 0 -84 C60 -84 90 -40 80 26 C72 22 66 8 62 -10 L52 22 C46 8 42 -4 40 -20 L{26+t*.3} 18 C16 2 8 -10 4 -26 C-6 -8 -18 2 -36 6 C-32 -4 -30 -12 -32 -20 C-46 -6 -58 8 -62 28 C-68 28 -74 30 -80 26 Z', HAIR, HAIR2, 'M-90 -90 H90 V-44 Q0 -26 -90 -44 Z', 5, L('M-54 -30 Q-24 -46 14 -40 M26 -38 l16 4', HAIR3, 6))
+def HATTED(t=0, u=0): return G(cel('M-66 -20 C-74 -86 -30 -104 14 -98 C62 -92 82 -60 70 -18 Z', HAT, HAT2, 'M-80 -30 C-20 -56 40 -52 80 -30 V0 H-80 Z', 5, P('M-40 -84 Q-10 -102 24 -92 Q-8 -88 -30 -66 Z', HAT3)) + P('M-67 -34 Q0 -58 71 -34 L70 -20 Q0 -42 -66 -18 Z', COAT2, INK, 4)
+            + cel('M-108 6 C-96 -26 -50 -42 4 -42 C62 -42 100 -26 112 4 C76 -12 40 -18 0 -17 C-40 -17 -76 -10 -108 6 Z', HAT, HAT2, 'M-110 10 C-60 -24 60 -26 114 8 L110 20 H-110 Z', 5), t*.3, -48 + u*.5, 1, -7)
 def head(x=0, y=0, s=1, r=0, eyes='open', mouth='smile', turn=0, brow=0, hat=True, blush=False, hair=0, flip=False, look2=None, up=0, dark=False, extra='', ears=False):
     """turn -1..1 侧脸；up 抬头(负)/低头(正)；hair 头发飘起的幅度；look2 另一只眼的样子。"""
     t = turn * 20; u = up * 12
-    back = cel(f'M-72 -44 C-104 {10} -96 70 {-88-hair*50} {104-hair*46} C{-60-hair*30} {112-hair*30} -40 100 -30 74 L34 74 C48 104 {66-hair*20} 116 {86-hair*30} {104-hair*46} C104 60 100 4 74 -44 Z', HAIR, HAIR2, 'M-40 -10 H60 V130 H-40 Z')
-    ear = lambda q: G(cel('M0 -13 Q30 -40 62 -40 Q46 -4 6 17 Z', SKIN, SKIN2, 'M10 2 Q30 -14 50 -30 Q40 -2 8 12 Z'), q*66 - t*.5, 12, 1, 0, 1, q < 0) + C(q*80 - t*.5, 30, 5, GOLD, INK, 3)
-    face = cel('M-70 -26 C-76 32 -46 66 0 70 C46 66 76 32 70 -26 C60 -70 -60 -70 -70 -26 Z', SKIN, SKIN2, f'M-80 -80 H80 V-14 C40 4 -40 4 -80 -14 Z')
+    back = hair_back(hair)
+    face = FACE
     e = eye(-29 + t, 14 + u, eyes, 1 - max(0, -turn)*.3) + eye(31 + t, 14 + u, look2 or eyes, 1 - max(0, turn)*.3) if look2 != 'none' else eye(-29 + t, 14 + u, eyes)
     m = G(MOUTH[mouth], 2 + t*1.15, 42 + u) + (El(-46 + t, 36 + u, 11, 6, ROSE, o=.85) + El(48 + t, 36 + u, 11, 6, ROSE, o=.85) if blush else '')
     b = '' if not brow else L(f'M{-46+t} {-26+u-brow*5} L{-16+t} {-24+u+brow*8} M{48+t} {-26+u-brow*5} L{18+t} {-24+u+brow*8}', HAIR2, 5)
-    bang = cel(f'M-80 26 C-90 -40 -60 -84 0 -84 C60 -84 90 -40 80 26 C72 22 66 8 62 -10 L52 22 C46 8 42 -4 40 -20 L{26+t*.3} 18 C16 2 8 -10 4 -26 C-6 -8 -18 2 -36 6 C-32 -4 -30 -12 -32 -20 C-46 -6 -58 8 -62 28 C-68 28 -74 30 -80 26 Z', HAIR, HAIR2, 'M-90 -90 H90 V-44 Q0 -26 -90 -44 Z', 5, L('M-54 -30 Q-24 -46 14 -40 M26 -38 l16 4', HAIR3, 6))
+    bang = bangs(t)
     h = ''
-    if hat: h = G(cel('M-66 -20 C-74 -86 -30 -104 14 -98 C62 -92 82 -60 70 -18 Z', HAT, HAT2, 'M-80 -30 C-20 -56 40 -52 80 -30 V0 H-80 Z', 5, P('M-40 -84 Q-10 -102 24 -92 Q-8 -88 -30 -66 Z', HAT3)) + P('M-67 -34 Q0 -58 71 -34 L70 -20 Q0 -42 -66 -18 Z', COAT2, INK, 4)
-            + cel('M-108 6 C-96 -26 -50 -42 4 -42 C62 -42 100 -26 112 4 C76 -12 40 -18 0 -17 C-40 -17 -76 -10 -108 6 Z', HAT, HAT2, 'M-110 10 C-60 -24 60 -26 114 8 L110 20 H-110 Z', 5), t*.3, -48 + u*.5, 1, -7)
+    if hat: h = HATTED(t, u)
     if ears: h = ''.join(G(cel('M-26 14 L-10 -62 Q20 -30 30 8 Z', HAIR, HAIR2, 'M4 -60 L34 14 H8 Z') + P('M-10 4 L-4 -36 Q10 -18 14 2 Z', ROSE, INK, 3), q*46, -72, 1, q*14, 1, q < 0) for q in (-1, 1)) + L('M-70 -58 Q0 -104 70 -58', GOLD, 6)
-    b2 = back + ear(-1) + ear(1) + face + m + e + b + bang + h + extra
+    b2 = back + ear(-1, t) + ear(1, t) + face + m + e + b + bang + h + extra
     if dark: b2 = f'<g filter="url(#shade)">{b2}</g>'
     return G(b2, x, y, s, r, 1, flip)
 def back_head(x=0, y=0, s=1, r=0, hair=0, hat=True):
@@ -100,17 +104,20 @@ def leg(hip, kn, an, fr=0, flip=False, s=1):
     return tube(hip, kn, an, 15*s, 14*s, 12*s, SKIN, SKIN2) + foot + tube(hip, kn, an, 16*s, 17*s, 16*s, BOOT, BOOT2, a=.34) + L(f'M0 0', INK, 1)
 
 # ───────── 全身 ─────────
+def coat_back(w=0, view='front'): return cel(f'M-36 6 C-62 40 {-74+w} 96 {-86+w*1.7} {146-abs(w)*.35} C{-50+w*1.4} {158-abs(w)*.2} {-26+w} {136} {w*.8} {142} C{30+w} {150} {52+w*1.4} {158-abs(w)*.2} {86+w*1.7} {146-abs(w)*.35} C{76+w} 96 62 40 36 6 Z', LINING if view == 'front' else COAT, LINING2 if view == 'front' else COAT2, f'M-30 0 H40 V110 Q0 90 -40 110 Z' if view == 'front' else f'M10 0 H140 V170 H{30+w} Q40 80 10 0 Z')
+SUITED = (P('M-9 -14 H9 V14 H-9 Z', SKIN2, INK, 4)
+    + cel('M-32 6 Q0 18 32 6 L30 66 Q36 96 38 116 L5 118 L0 106 L-5 118 L-38 116 Q-36 96 -30 66 Z', SUIT, SUIT2, 'M4 0 H44 V130 H16 Q22 60 4 0 Z') + P('M-32 64 Q0 74 32 64 L32 76 Q0 86 -32 76 Z', BOOT2, INK, 3.5) + P('M-8 69 h15 v13 h-15 Z', GOLD, INK, 3) + L('M0 20 V60', SUIT2, 3) + L('M-14 6 Q0 16 14 6', INK, 6) + L('M0 14 V34 M-6 22 H6', IRON, 4))
+def flap(q, w=0): return cel(f'M-38 4 C-58 40 {-66+w} 90 {-78+w*1.5} 128 L{-46+w} 134 C{-40+w*.5} 90 -34 50 -26 8 Z', COAT, COAT2, f'M-46 60 L-20 0 V140 H{-60+w} Z') if q < 0 else cel(f'M38 4 C58 40 {66+w} 90 {78+w*1.5} 128 L{46+w} 134 C{40+w*.5} 90 34 50 26 8 Z', COAT, COAT2, f'M50 40 H120 V140 H{56+w} Z')
 def lady(x, y, s=1, r=0, flip=False, H=None, la=((-34, 16), (-66, 50), (-60, 92)), ra=((34, 16), (66, 50), (60, 92)), lh='fist', rh='fist', lhr=None, rhr=None, ll=((-15, 100), (-20, 140), (-22, 182)), rl=((15, 100), (20, 140), (22, 182)), wind=0, back='', mid='', front='', arms='front', hp=(0, -66), hr=0, coat=True, lf=None, rf=None, headfront=True, view='front'):
     """脖子在原点，头在上。la/ra 肩肘腕，ll/rl 胯膝踝；back/mid/front 是夹在各层之间的道具。wind 外套下摆往左右飘。"""
     w = wind * 46; H = H or {}
     o = back
-    if coat: o += cel(f'M-36 6 C-62 40 {-74+w} 96 {-86+w*1.7} {146-abs(w)*.35} C{-50+w*1.4} {158-abs(w)*.2} {-26+w} {136} {w*.8} {142} C{30+w} {150} {52+w*1.4} {158-abs(w)*.2} {86+w*1.7} {146-abs(w)*.35} C{76+w} 96 62 40 36 6 Z', LINING if view == 'front' else COAT, LINING2 if view == 'front' else COAT2, f'M-30 0 H40 V110 Q0 90 -40 110 Z' if view == 'front' else f'M10 0 H140 V170 H{30+w} Q40 80 10 0 Z')
+    if coat: o += coat_back(w, view)
     legs = leg(*ll, flip=(ll[2][0] < 0 if lf is None else lf)) + leg(*rl, flip=(rl[2][0] < 0 if rf is None else rf))
     o += legs if view == 'front' else ''
     if view == 'front':
-        o += P('M-9 -14 H9 V14 H-9 Z', SKIN2, INK, 4)
-        o += cel('M-32 6 Q0 18 32 6 L30 66 Q36 96 38 116 L5 118 L0 106 L-5 118 L-38 116 Q-36 96 -30 66 Z', SUIT, SUIT2, 'M4 0 H44 V130 H16 Q22 60 4 0 Z') + P('M-32 64 Q0 74 32 64 L32 76 Q0 86 -32 76 Z', BOOT2, INK, 3.5) + P('M-8 69 h15 v13 h-15 Z', GOLD, INK, 3) + L('M0 20 V60', SUIT2, 3) + L('M-14 6 Q0 16 14 6', INK, 6) + L('M0 14 V34 M-6 22 H6', IRON, 4)
-        if coat: o += cel(f'M-38 4 C-58 40 {-66+w} 90 {-78+w*1.5} 128 L{-46+w} 134 C{-40+w*.5} 90 -34 50 -26 8 Z', COAT, COAT2, f'M-46 60 L-20 0 V140 H{-60+w} Z') + cel(f'M38 4 C58 40 {66+w} 90 {78+w*1.5} 128 L{46+w} 134 C{40+w*.5} 90 34 50 26 8 Z', COAT, COAT2, f'M50 40 H120 V140 H{56+w} Z')
+        o += SUITED
+        if coat: o += flap(-1, w) + flap(1, w)
         o += mid
         A = arm(*la, lh, lhr) + arm(*ra, rh, rhr)
         h = head(hp[0], hp[1], 1, hr, **H)
@@ -120,12 +127,14 @@ def lady(x, y, s=1, r=0, flip=False, H=None, la=((-34, 16), (-66, 50), (-60, 92)
     return G(o + front, x, y, s, r, 1, flip)
 
 # ───────── 蝙蝠、镰刀、道具 ─────────
+def bat_wing(q, wings=1): u = -60*wings; return G(cel(f'M20 0 C50 {u-10} 90 {u-30} 138 {u-26} C130 {u+8} 132 {u+22} 122 {u+44} C112 {u+34} 100 {u+36} 94 {u+58} C82 {u+46} 68 {u+52} 60 {u+72} C48 {u+62} 34 40 20 34 Z', '#e9c79f', '#b98a63', f'M40 20 C70 {u+30} 100 {u+14} 136 {u-6} L130 {u+90} H20 Z', 5, L(f'M24 6 Q70 {u} 94 {u+56} M24 6 Q60 {u+10} 60 {u+70}', '#b98a63', 4)), 0, 0, 1, 0, 1, q < 0)
+def bat_wings(wings): return bat_wing(-1, wings) + bat_wing(1, wings)
 def bat(x, y, s=1, r=0, eyes='open', wings=1, mouth='cat', flip=False, c=BONE, c2=BONE2, extra=''):
     """小石榴。wings 1 展开 .. -1 垂下。"""
-    def wing(q): u = -60*wings; return G(cel(f'M20 0 C50 {u-10} 90 {u-30} 138 {u-26} C130 {u+8} 132 {u+22} 122 {u+44} C112 {u+34} 100 {u+36} 94 {u+58} C82 {u+46} 68 {u+52} 60 {u+72} C48 {u+62} 34 40 20 34 Z', '#e9c79f', '#b98a63', f'M40 20 C70 {u+30} 100 {u+14} 136 {u-6} L130 {u+90} H20 Z', 5, L(f'M24 6 Q70 {u} 94 {u+56} M24 6 Q60 {u+10} 60 {u+70}', '#b98a63', 4)), 0, 0, 1, 0, 1, q < 0)
+    w = bat_wings(wings)
     e = {'open': C(-15, 0, 7) + C(15, 0, 7) + C(-17, -3, 2.6, BONE) + C(13, -3, 2.6, BONE), 'happy': L('M-22 3 q7 -10 14 0 M8 3 q7 -10 14 0', INK, 4), 'angry': C(-15, 2, 7) + C(15, 2, 7) + L('M-25 -10 L-6 -3 M25 -10 L6 -3', INK, 5), 'wide': C(-15, 0, 10, BONE, INK, 4) + C(15, 0, 10, BONE, INK, 4) + C(-15, 0, 3) + C(15, 0, 3), 'shut': L('M-22 -5 l12 5 l-12 6 M22 -5 l-12 5 l12 6', INK, 4), 'calm': L('M-22 0 q7 7 14 0 M8 0 q7 7 14 0', INK, 4)}[eyes]
     ears = ''.join(G(cel('M-14 6 L0 -40 L20 0 Z', c, c2, 'M4 -40 L24 6 H8 Z') + P('M-4 0 L2 -24 L12 -2 Z', ROSE), q*24, -28, 1, q*12, 1, q < 0) for q in (-1, 1))
-    b = wing(-1) + wing(1) + ears + cel('M-44 0 C-46 -44 46 -44 44 0 C44 40 20 48 0 48 C-20 48 -44 40 -44 0 Z', c, c2, 'M-50 26 Q0 44 50 12 V60 H-50 Z', 5, P('M-44 -20 Q-20 -40 -6 -30 Q-20 -16 -40 -8 Z', '#c98a5a')) + e + G(MOUTH[mouth], 0, 13, .7) + El(-28, 12, 6, 4, ROSE) + El(28, 12, 6, 4, ROSE) + L('M-12 46 v9 M12 46 v9', INK, 5)
+    b = w + ears + cel('M-44 0 C-46 -44 46 -44 44 0 C44 40 20 48 0 48 C-20 48 -44 40 -44 0 Z', c, c2, 'M-50 26 Q0 44 50 12 V60 H-50 Z', 5, P('M-44 -20 Q-20 -40 -6 -30 Q-20 -16 -40 -8 Z', '#c98a5a')) + e + G(MOUTH[mouth], 0, 13, .7) + El(-28, 12, 6, 4, ROSE) + El(28, 12, 6, 4, ROSE) + L('M-12 46 v9 M12 46 v9', INK, 5)
     return G(b + extra, x, y, s, r, 1, flip)
 def scythe(x, y, s=1, r=0, flip=False, blade=STEEL, blade2=STEEL2, back=IRON, edge='', tag=True, glow=None, shaft=(IRON, '#6a5e70')):
     """机械镰刀。握柄竖直，刀在顶上朝右弯。原点在柄中间。"""

@@ -15,6 +15,8 @@ public static class Main
     // 卡牌、能力、遗物由 BaseLib 自动注册，这里只需要挂补丁。
     public static void Initialize()
     {
+        // 只有一种外观可用时不放设置项
+        if (Character.Model.HasArknights) BaseLib.Config.ModConfigRegistry.Register(ModId, new Settings());
         new Harmony("entelechia").PatchAll(typeof(Main).Assembly);
         Log.Info("好久不见。");
     }
